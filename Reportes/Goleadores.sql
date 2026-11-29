@@ -46,7 +46,7 @@ BEGIN
 END;
 GO
 
-EXEC MfReportes.Goleadores_PorSeleccion @id_seleccion = 100;  -- Argentina
+EXEC MfReportes.Goleadores_PorSeleccion @id_seleccion ;  -- Argentina
 go
 
 
@@ -89,7 +89,7 @@ BEGIN
 END;
 GO
 
-exec MfReportes.Goleadores_PorFase 'fase de grupos'
+exec MfReportes.Goleadores_PorFase 'fasedegrupos'
 go
 
 CREATE OR ALTER PROCEDURE MfReportes.Goleadores_Torneo

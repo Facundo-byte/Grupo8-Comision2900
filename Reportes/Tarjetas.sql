@@ -136,3 +136,6 @@ GO
 exec MfReportes.Tarjetas_Suspensiones @id_seleccion = 1
 
 
+
+
+

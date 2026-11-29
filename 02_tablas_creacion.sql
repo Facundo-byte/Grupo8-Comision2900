@@ -94,114 +94,6 @@ GO
 USE MundialDeFutbol;
 GO
 
-/* ============================================================
-   ASIGNACIÓN DE POSICIÓN A LOS 128 JUGADORES
-   (posición real según su rol en la cancha)
-   ============================================================ */
-
--- 1) Tabla con (país, apellido, nombre de posición)
-DECLARE @PosicionesJugadores TABLE (
-    fila         INT IDENTITY(1,1) PRIMARY KEY,
-    nombrePais   VARCHAR(30),
-    apellido     VARCHAR(50),
-    posicion     VARCHAR(30)
-);
-
-INSERT INTO @PosicionesJugadores (nombrePais, apellido, posicion) VALUES
--- GRUPO A
-('Japon',         'Gonda',         'Arquero'),
-('Japon',         'Kubo',          'Mediocampista ofensivo'),
-('Japon',         'Mitoma',        'Extremo izquierdo'),
-('Japon',         'Endo',          'Mediocampista defensivo'),
-
--- GRUPO B
-
-('USA','Turner',        'Arquero'),
-('USA','Pulisic',       'Extremo izquierdo'),
-('USA','McKennie',      'Mediocampista central'),
-('USA','Adams',         'Mediocampista defensivo'),
-
-('Costa de Marfil',       'Onana',         'Arquero'),
-('Costa de Marfil',       'Aboubakar',     'Delantero centro'),
-('Costa de Marfil',       'Toko Ekambi',   'Extremo izquierdo'),
-('Costa de Marfil',       'Zambo Anguissa','Mediocampista defensivo'),
--- GRUPO G
-('Paises Bajos',  'Verbruggen',    'Arquero'),
-('Paises Bajos',  'van Dijk',      'Defensor central'),
-('Paises Bajos',  'de Jong',       'Mediocampista central'),
-('Paises Bajos',  'Gakpo',         'Extremo izquierdo'),
-('Noruega',     'Schmeichel',    'Arquero'),
-('Noruega',     'Eriksen',       'Mediocampista ofensivo'),
-('Noruega',     'Højlund',       'Delantero centro'),
-('Noruega',     'Højbjerg',      'Mediocampista defensivo');
-
--- 2) Recorro con WHILE
-DECLARE @fila        INT = 0;
-DECLARE @totalFilas  INT;
-DECLARE @nombrePais  VARCHAR(30);
-DECLARE @apellido    VARCHAR(50);
-DECLARE @posicion    VARCHAR(30);
-DECLARE @idLista     INT;
-DECLARE @idJugador   INT;
-DECLARE @idPosicion  INT;
-
-SELECT @totalFilas = MAX(fila) FROM @PosicionesJugadores;
-
-WHILE @fila < @totalFilas
-BEGIN
-    SET @fila = @fila + 1;
-
-    SELECT
-        @nombrePais = nombrePais,
-        @apellido   = apellido,
-        @posicion   = posicion
-    FROM @PosicionesJugadores
-    WHERE fila = @fila;
-
-    -- Resuelvo la lista de convocados del país
-    SELECT @idLista = lc.id_lista
-    FROM Mundial.ListaConvocados lc
-    INNER JOIN Mundial.Seleccion s ON s.id_seleccion = lc.id_seleccion
-    INNER JOIN Mundial.Pais p      ON p.id_pais       = s.id_pais
-    WHERE p.nombre = @nombrePais;
-
-    IF @idLista IS NULL
-    BEGIN
-        PRINT '  SKIP: no hay lista para ' + @nombrePais;
-        CONTINUE;
-    END
-
-    -- Resuelvo el jugador por apellido dentro de la lista
-    SELECT @idJugador = j.id_jugador
-    FROM Mundial.Jugador j
-    WHERE j.id_lista_convocados = @idLista
-      AND j.apellido = @apellido;
-
-    IF @idJugador IS NULL
-    BEGIN
-        PRINT '  SKIP: jugador ' + @apellido + ' no encontrado en ' + @nombrePais;
-        CONTINUE;
-    END
-
-    -- Resuelvo la posición por nombre
-    SELECT @idPosicion = id_posicion
-    FROM Mundial.Posicion
-    WHERE nombre = @posicion;
-
-    IF @idPosicion IS NULL
-    BEGIN
-        PRINT '  SKIP: posición ' + @posicion + ' no encontrada';
-        CONTINUE;
-    END
-
-    -- UPDATE del jugador
-    UPDATE Mundial.Jugador
-    SET id_posicion = @idPosicion
-    WHERE id_jugador = @idJugador;
-
-    PRINT '--- ' + @nombrePais + ' | ' + @apellido + ' -> ' + @posicion + ' (id=' + CONVERT(VARCHAR(3), @idPosicion) + ') ---';
-END
-GO
 
 CREATE TABLE Mundial.AltasBajasConvocados
 (
@@ -319,8 +211,6 @@ CREATE TABLE Mundial.Arbitro_Terna
 );
 GO
 
-DROP TABLE Mundial.Arbitro_Terna;
-GO
 
 -- Integrante 2
 CREATE TABLE Mundial.Partido(

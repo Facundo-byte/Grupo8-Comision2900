@@ -232,6 +232,8 @@ go
 
 DECLARE @idPais INT;
 
+select p.nombre from Mundial.Pais p
+
 /* ---------------- GRUPO A ---------------- */
 SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Argentina';
 EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'CONMEBOL', @Grupo = 'A';
@@ -316,7 +318,7 @@ SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Australia';
 EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'OFC', @Grupo = 'F';
 
 /* ---------------- GRUPO G ---------------- */
-SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Países Bajos';
+SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Paises Bajos';
 EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'UEFA', @Grupo = 'G';
 
 SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Bélgica';
@@ -325,7 +327,7 @@ EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'UEFA', @Grupo = 
 SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Croacia';
 EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'UEFA', @Grupo = 'G';
 
-SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Dinamarca';
+SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Noruega';
 EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'UEFA', @Grupo = 'G';
 
 /* ---------------- GRUPO H ---------------- */
@@ -433,10 +435,10 @@ INSERT INTO @Jugadores (nombrePais, nombre, apellido, dorsal, club) VALUES
 ('México',       'Hirving',   'Lozano',     22, 'PSV'),
 ('México',       'Santiago',  'Giménez',     9, 'Feyenoord'),
 ('México',       'Edson',     'Álvarez',     4, 'West Ham'),
-('Japón',        'Shuichi',   'Gonda',       1, 'Shimizu S-Pulse'),
-('Japón',        'Takefusa',  'Kubo',       11, 'Real Sociedad'),
-('Japón',        'Kaoru',     'Mitoma',      9, 'Brighton'),
-('Japón',        'Wataru',    'Endo',        6, 'Liverpool'),
+('Japon',        'Takefusa',  'Kubo',       11, 'Real Sociedad'),
+('Japon',        'Wataru',    'Endo',        6, 'Liverpool'),
+('Japon',        'Kaoru',     'Mitoma',      9, 'Brighton'),
+('Japon',        'Shuichi',   'Gonda',       1, 'Shimizu S-Pulse'),
 
 -- GRUPO B
 ('Brasil',       'Alisson',   'Becker',      1, 'Liverpool'),
@@ -447,10 +449,10 @@ INSERT INTO @Jugadores (nombrePais, nombre, apellido, dorsal, club) VALUES
 ('España',       'Pedri',     'González',    8, 'Barcelona'),
 ('España',       'Álvaro',    'Morata',      7, 'Atlético Madrid'),
 ('España',       'Rodri',     'Hernández',  16, 'Manchester City'),
-('Estados Unidos','Matt',     'Turner',      1, 'Nottingham Forest'),
-('Estados Unidos','Christian','Pulisic',    10, 'AC Milan'),
-('Estados Unidos','Weston',   'McKennie',    8, 'Juventus'),
-('Estados Unidos','Tyler',    'Adams',       4, 'Bournemouth'),
+('USA',          'Christian','Pulisic',    10, 'AC Milan'),
+('USA',          'Weston',   'McKennie',    8, 'Juventus'),
+('USA',          'Tyler',    'Adams',       4, 'Bournemouth'),
+('USA',          'Matt',     'Turner',      1, 'Nottingham Forest'),
 ('Marruecos',    'Yassine',   'Bounou',      1, 'Al-Hilal'),
 ('Marruecos',    'Hakim',     'Ziyech',     10, 'Galatasaray'),
 ('Marruecos',    'Achraf',    'Hakimi',      2, 'PSG'),
@@ -519,20 +521,20 @@ INSERT INTO @Jugadores (nombrePais, nombre, apellido, dorsal, club) VALUES
 ('Paraguay',     'Miguel',    'Almirón',    10, 'Atlanta United'),
 ('Paraguay',     'Ramón',     'Sosa',        8, 'Nottingham Forest'),
 ('Paraguay',     'Gustavo',   'Gómez',       3, 'Palmeiras'),
-('Camerún',      'André',     'Onana',       1, 'Manchester United'),
-('Camerún',      'Vincent',   'Aboubakar',   9, 'Beşiktaş'),
-('Camerún',      'Karl',      'Toko Ekambi', 7, 'Abha'),
-('Camerún',      'Frank',     'Zambo Anguissa', 8, 'Napoli'),
+('Costa de Marfil',      'André',     'Onana',       1, 'Manchester United'),
+('Costa de Marfil',      'Vincent',   'Aboubakar',   9, 'Beşiktaş'),
+('Costa de Marfil',      'Karl',      'Toko Ekambi', 7, 'Abha'),
+('Costa de Marfil',      'Frank',     'Zambo Anguissa', 8, 'Napoli'),
 ('Australia',    'Mathew',    'Ryan',        1, 'AZ Alkmaar'),
 ('Australia',    'Jackson',   'Irvine',      6, 'St. Pauli'),
 ('Australia',    'Mitchell',  'Duke',        9, 'Machida Zelvia'),
 ('Australia',    'Harry',     'Souttar',     5, 'Sheffield United'),
 
 -- GRUPO G
-('Países Bajos', 'Bart',      'Verbruggen',  1, 'Brighton'),
-('Países Bajos', 'Virgil',    'van Dijk',    4, 'Liverpool'),
-('Países Bajos', 'Frenkie',   'de Jong',     8, 'Barcelona'),
-('Países Bajos', 'Cody',      'Gakpo',      11, 'Liverpool'),
+('Paises Bajos', 'Bart',      'Verbruggen',  1, 'Brighton'),
+('Paises Bajos', 'Virgil',    'van Dijk',    4, 'Liverpool'),
+('Paises Bajos', 'Frenkie',   'de Jong',     8, 'Barcelona'),
+('Paises Bajos', 'Cody',      'Gakpo',      11, 'Liverpool'),
 ('Bélgica',      'Koen',      'Casteels',    1, 'Al-Qadsiah'),
 ('Bélgica',      'Kevin',     'De Bruyne',   7, 'Napoli'),
 ('Bélgica',      'Romelu',    'Lukaku',      9, 'Napoli'),
@@ -541,10 +543,10 @@ INSERT INTO @Jugadores (nombrePais, nombre, apellido, dorsal, club) VALUES
 ('Croacia',      'Luka',      'Modrić',     10, 'AC Milan'),
 ('Croacia',      'Mateo',     'Kovačić',     8, 'Manchester City'),
 ('Croacia',      'Joško',     'Gvardiol',    4, 'Manchester City'),
-('Dinamarca',    'Kasper',    'Schmeichel',  1, 'Anderlecht'),
-('Dinamarca',    'Christian', 'Eriksen',    10, 'Wolfsburg'),
-('Dinamarca',    'Rasmus',    'Højlund',     9, 'Napoli'),
-('Dinamarca',    'Pierre-Emile','Højbjerg',  2, 'Marsella'),
+('Noruega',    'Kasper',    'Schmeichel',  1, 'Anderlecht'),
+('Noruega',    'Christian', 'Eriksen',    10, 'Wolfsburg'),
+('Noruega',    'Rasmus',    'Højlund',     9, 'Napoli'),
+('Noruega',    'Pierre-Emile','Højbjerg',  2, 'Marsella'),
 
 -- GRUPO H
 ('Suiza',        'Yann',      'Sommer',      1, 'Inter'),
@@ -696,7 +698,7 @@ INSERT INTO @Arbitros (nombre, apellido, fecha_nac, nombrePais, siglaConf, categ
 
 -- CONCACAF
 (N'César',      N'Ramos',     '1983-12-05', 'México',       'CONCACAF', N'FIFA', 1, N'Español'),
-(N'Ismail',     N'Elfath',    '1982-03-03', 'Estados Unidos','CONCACAF', N'FIFA', 1, N'Inglés'),
+(N'Ismail',     N'Elfath',    '1982-03-03', 'USA','CONCACAF', N'FIFA', 1, N'Inglés'),
 
 -- CAF
 (N'Victor',     N'Gomes',     '1976-12-30', 'Nigeria',      'CAF',      N'FIFA', 1, N'Inglés'),

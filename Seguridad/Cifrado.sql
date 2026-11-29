@@ -27,7 +27,7 @@ GO
 
 /* 
 ============================================================
-   MIGRACIÓN: cifrar nombre/apellido/club de las 3 tablas
+   cifrar nombre/apellido/club de las 3 tablas
    con EncryptByPassPhrase + autenticador = id del registro
 ============================================================ 
 */
@@ -75,9 +75,11 @@ BEGIN
 END;
 GO
 
-select * from Mundial.Jugador
+EXEC MfSeguridad.CifrarDatosPersonales 'JairElGrande'
 go
 
+select * from Mundial.Jugador
+go
 
 
 
