@@ -76,3 +76,30 @@ SELECT *
 FROM Mundial.ImportacionCSV_V2
 ORDER BY id_log DESC;
 ```
+
+## Entrega 9 — Datasets y scraping
+
+El TP trabaja con datasets en distintos formatos:
+
+| Dataset | Formato | Origen | Destino |
+|---|---|---|---|
+| Sedes | CSV | `datasets/sedes_mundial_2026.csv` | `Mundial.Sede` |
+| Partidos | CSV | `datasets/partidos_mundial_2026.csv` | `Mundial.Partido` |
+| Sedes | XML | `datasets/sedes_mundial_2026.xml` | `Mundial.Sede` |
+| Partidos | XML | `datasets/partidos_mundial_2026.xml` | `Mundial.Partido` |
+| Oficiales del Mundial 2026 | **HTML (scraping)** | Wikipedia | `Mundial.Oficial_Mundial` |
+
+El dataset de oficiales **no** se descarga como archivo: se obtiene por
+scraping de la página
+[2026 FIFA World Cup officials](https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_officials)
+y se carga en `Mundial.Oficial_Mundial` (árbitros, asistentes y VAR).
+
+Instrucciones, técnica utilizada y verificación:
+[`scripts/scraping-oficiales/README.md`](scripts/scraping-oficiales/README.md).
+
+```bash
+./db/run.sh -d MundialDeFutbol Grupo8-Comision2900/scripts/scraping-oficiales/sql/create_table.sql
+cd Grupo8-Comision2900/scripts/scraping-oficiales
+npm install
+npm start
+```
