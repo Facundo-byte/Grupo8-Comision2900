@@ -23,6 +23,25 @@ Para que sea fácil de seguir y corregir, numeramos todos los scripts del `01` a
 * **`seeds/` (`28` al `32`):** Juegos de datos iniciales para poblar las tablas y poder probar el sistema de punta a punta.
 * **`test/` (`33` al `52`):** Scripts de prueba (relación 1:1 con cada ABM y SP) que verifican tanto los casos felices como las validaciones y errores esperados.
 
+## Dependencias Node (npm workspaces)
+
+Los tres proyectos Node (`app-abm-jugador`, `scripts/etl-clima` y `scripts/scraping-oficiales`) comparten un único `node_modules` y un único `package-lock.json` en la raíz mediante **npm workspaces**.
+
+```bash
+# una sola vez, desde la raíz del repo
+npm install
+```
+
+Comandos desde la raíz:
+
+```bash
+npm run start:abm          # app ABM de Jugador (http://localhost:3001)
+npm run etl:clima          # ETL de clima por partido
+npm run scrape:oficiales   # scraping de oficiales del Mundial
+```
+
+Cada carpeta conserva su `package.json` para declarar sus propias dependencias y scripts, pero **no hace falta ejecutar `npm install` dentro de cada una**: Node resuelve los módulos desde el `node_modules` de la raíz.
+
 ---
 
 ## Orden de ejecución en SSMS
@@ -98,8 +117,10 @@ Instrucciones, técnica utilizada y verificación:
 [`scripts/scraping-oficiales/README.md`](scripts/scraping-oficiales/README.md).
 
 ```bash
+# 1) desde la carpeta padre (donde está db/run.sh)
 ./db/run.sh -d MundialDeFutbol Grupo8-Comision2900/scripts/scraping-oficiales/sql/create_table.sql
-cd Grupo8-Comision2900/scripts/scraping-oficiales
+
+# 2) desde la raíz del repo
 npm install
-npm start
+npm run scrape:oficiales
 ```

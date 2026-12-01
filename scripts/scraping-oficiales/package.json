@@ -1,0 +1,14 @@
+{
+  "name": "scraping-oficiales-mundial",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Scraping de la nómina de árbitros, asistentes y VAR del Mundial 2026 desde Wikipedia",
+  "main": "scrape-oficiales.js",
+  "scripts": {
+    "start": "node scrape-oficiales.js"
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0",
+    "mssql": "^11.0.1"
+  }
+}
