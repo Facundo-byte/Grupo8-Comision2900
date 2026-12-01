@@ -15,7 +15,7 @@ Diagrama Entidad-Relación implementado para el sistema:
 
 ## Cómo está organizado el repo
 
-Para que sea fácil de seguir y corregir, numeramos todos los scripts del `01` al `52` según el orden exacto en el que se tienen que ejecutar, aparte guardamos los archivos en UTF-8 con BOM para que no hayan errores al leer las tildes y las ñ:
+Para que sea fácil de seguir y corregir, los scripts ejecutables tienen prefijos numéricos que indican su orden. Los SQL auxiliares sin número se ejecutan después de crear las tablas (`02`).
 
 * **Raíz (`01` y `02`):** Creación de la base de datos, esquemas, tablas, claves e índices.
 * **`ABMs/` (`03` al `23`):** Procedimientos almacenados de Alta, Baja y Modificación para todas las entidades del modelo (Selecciones, Jugadores, Partidos, Incidencias, Árbitros, Formaciones y Espacios Publicitarios).
@@ -69,32 +69,15 @@ Para levantar la base desde cero, abrí los archivos en **SQL Server Management 
 | **32** | `seeds/32_seed_posiciones_y_esquemas.sql` | Carga inicial de posiciones y esquemas tácticos. |
 | **33 - 52** | `test/33_...` a `52_...` | Batería de pruebas 1:1 para validar el funcionamiento de todos los SPs. |
 
-## Entrega 6 — Importación de sedes y partidos
+El ejecutor `node scripts/run-all.js` descubre recursivamente todos los archivos `.sql`, incluidos tests, seguridad y entregas posteriores, y los ejecuta por el número del nombre. Los dos SQL auxiliares sin número se ejecutan después de `02`. El seed `30` se repite después de `31` para generar las ternas de los partidos; los permisos se reaplican después de crear los ABM `65` a `70`. Usá `--dry-run` para revisar el orden sin conectarse a SQL Server. Los errores SQL hacen fallar el comando y se registran junto con el archivo y la duración; `--continue-on-error` permite continuar, pero el proceso termina con código distinto de cero si hubo fallos.
 
-Ejecutá `SPs/53_SP_Importacion_CSV_V2.sql` en SSMS para instalar los procedimientos de importación. Antes tienen que estar creadas las tablas, instalados los ABM de País (`03`), Partido (`08`) y Sede (`16`), y cargadas las selecciones del script `28`.
+**Atención:** la carga es destructiva: `02_tablas_creacion.sql` elimina y recrea las tablas incluso con `--skip-reset`; esa opción solo evita borrar y volver a crear la base de datos.
 
-Para importar los datos, hay que ejecutar **primero sedes y después partidos**. Reemplazar `C:\TP\datasets\` por la ruta completa a la carpeta `datasets`. Esta ruta tiene que ser accesible desde SQL Server.
+## Entrega 6 — Importación CSV de sedes
 
-```sql
-USE MundialDeFutbol;
-GO
+`SPs/53_SP_ImportacionCSV.sql` instala `Mundial.sp_importarSedes`, que importa `datasets/stadiums.csv` en `Mundial.Sede` usando `BULK INSERT`, sin OLE Automation. El ejecutor `node scripts/run-all.js` convierte el CSV UTF-8 a UTF-16, lo copia al contenedor e invoca el procedimiento después de cargar los países y las sedes base. Las columnas de estadio y ciudad son Unicode para preservar nombres internacionales. La importación inserta o actualiza por estadio, ciudad y país, por lo que repetirla no duplica sedes.
 
-EXEC Mundial.sp_ImportarSedesCSV_V2
-    @RutaArchivo = N'C:\TP\datasets\sedes_mundial_2026.csv';
-
-EXEC Mundial.sp_ImportarPartidosCSV_V2
-    @RutaArchivo = N'C:\TP\datasets\partidos_mundial_2026.csv';
-```
-
-Cada procedimiento muestra cuántos registros se insertaron, se actualizaron, quedaron sin cambios o se rechazaron. Los CSV de ejemplo incluyen **una fila inválida cada uno** para probar los rechazos. Volver a importar el mismo CSV no duplica los registros.
-
-Para consultar los resultados y el historial de cambios:
-
-```sql
-SELECT *
-FROM Mundial.ImportacionCSV_V2
-ORDER BY id_log DESC;
-```
+El CSV no incluye coordenadas ni husos horarios. Las coordenadas se guardan como `NULL` y el huso horario se toma del país; en países con varios husos horarios, ese valor es aproximado. Para invocar el procedimiento manualmente, `@rutaArchivo` debe ser una ruta que el proceso de SQL Server pueda leer.
 
 ## Entrega 9 — Datasets y scraping
 

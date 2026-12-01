@@ -113,7 +113,7 @@ BEGIN
 
     BEGIN TRANSACTION;
 
-    EXEC Mundial.usp_Formacion_Alta @id_partido, @id_seleccion, @id_esquema;
+    EXEC MfSPabm.usp_Formacion_Alta @id_partido, @id_seleccion, @id_esquema;
 
     SELECT @id_formacion = id_formacion
     FROM Mundial.Formacion
@@ -140,7 +140,7 @@ BEGIN
         FROM @cola
         WHERE orden = @i;
 
-        EXEC Mundial.usp_Jugador_Formacion_Alta @id_formacion, @id_jugador, @id_posicion, @es_titular;
+        EXEC MfSPabm.usp_Jugador_Formacion_Alta @id_formacion, @id_jugador, @id_posicion, @es_titular;
         SET @i = @i + 1;
     END
 
@@ -171,6 +171,7 @@ BEGIN
     DECLARE @roles_invalidos INT, @repetidos_lote INT, @repetidos_existentes INT;
     DECLARE @antes INT, @despues INT;
     DECLARE @nombre VARCHAR(50), @apellido VARCHAR(50), @rol VARCHAR(25);
+    DECLARE @id_cuerpo_tecnico INT, @rc INT, @mensaje VARCHAR(500);
 
     SELECT @total = COUNT(*),
            @dt_lote = COUNT(CASE WHEN rol = 'DT' THEN 1 END),
@@ -178,8 +179,9 @@ BEGIN
     FROM @miembros;
 
     SELECT @dt_actual = COUNT(*)
-    FROM Mundial.Cuerpo_tecnico
-    WHERE id_seleccion = @id_seleccion AND rol = 'DT';
+    FROM Mundial.Cuerpo_tecnico ct
+    JOIN Mundial.Tecnico t ON t.id_cuerpo_tecnico = ct.id_cuerpo_tecnico
+    WHERE ct.id_seleccion = @id_seleccion AND t.rol = 'DT';
 
     SELECT @repetidos_lote = COUNT(*)
     FROM (SELECT nombre, apellido
@@ -189,8 +191,11 @@ BEGIN
 
     SELECT @repetidos_existentes = COUNT(*)
     FROM @miembros m
-    JOIN Mundial.Cuerpo_tecnico c
-      ON c.id_seleccion = @id_seleccion AND c.nombre = m.nombre AND c.apellido = m.apellido;
+    JOIN Mundial.Cuerpo_tecnico ct ON ct.id_seleccion = @id_seleccion
+    JOIN Mundial.Tecnico t
+      ON t.id_cuerpo_tecnico = ct.id_cuerpo_tecnico
+     AND t.nombre = m.nombre
+     AND t.apellido = m.apellido;
 
     IF @id_seleccion IS NULL OR NOT EXISTS (SELECT 1 FROM Mundial.Seleccion WHERE id_seleccion = @id_seleccion)
         SET @error = @error + 'Seleccion inexistente. ';
@@ -217,10 +222,38 @@ BEGIN
     END
 
     SELECT @antes = COUNT(*)
+    FROM Mundial.Cuerpo_tecnico ct
+    JOIN Mundial.Tecnico t ON t.id_cuerpo_tecnico = ct.id_cuerpo_tecnico
+    WHERE ct.id_seleccion = @id_seleccion;
+
+    BEGIN TRANSACTION;
+
+    SELECT @id_cuerpo_tecnico = id_cuerpo_tecnico
     FROM Mundial.Cuerpo_tecnico
     WHERE id_seleccion = @id_seleccion;
 
-    BEGIN TRANSACTION;
+    IF @id_cuerpo_tecnico IS NULL
+    BEGIN
+        EXEC @rc = Mundial.usp_Cuerpo_tecnico_Alta
+            @id_seleccion, @mensaje OUTPUT;
+        IF @rc <> 0
+        BEGIN
+            ROLLBACK TRANSACTION;
+            PRINT COALESCE(@mensaje, 'No se pudo crear el cuerpo tecnico. ');
+            RETURN;
+        END
+
+        SELECT @id_cuerpo_tecnico = id_cuerpo_tecnico
+        FROM Mundial.Cuerpo_tecnico
+        WHERE id_seleccion = @id_seleccion;
+    END
+
+    IF @id_cuerpo_tecnico IS NULL
+    BEGIN
+        ROLLBACK TRANSACTION;
+        PRINT 'No se pudo crear el cuerpo tecnico. ';
+        RETURN;
+    END
 
     DECLARE @cola TABLE (orden INT IDENTITY(1,1) PRIMARY KEY, nombre VARCHAR(50), apellido VARCHAR(50), rol VARCHAR(25));
     DECLARE @i INT = 1;
@@ -235,13 +268,15 @@ BEGIN
         FROM @cola
         WHERE orden = @i;
 
-        EXEC Mundial.usp_Cuerpo_tecnico_Alta @id_seleccion, @nombre, @apellido, @rol;
+        INSERT INTO Mundial.Tecnico (id_cuerpo_tecnico, nombre, apellido, rol)
+        VALUES (@id_cuerpo_tecnico, @nombre, @apellido, @rol);
         SET @i = @i + 1;
     END
 
     SELECT @despues = COUNT(*)
-    FROM Mundial.Cuerpo_tecnico
-    WHERE id_seleccion = @id_seleccion;
+    FROM Mundial.Cuerpo_tecnico ct
+    JOIN Mundial.Tecnico t ON t.id_cuerpo_tecnico = ct.id_cuerpo_tecnico
+    WHERE ct.id_seleccion = @id_seleccion;
 
     IF @despues - @antes <> @total
     BEGIN

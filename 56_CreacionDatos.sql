@@ -8,169 +8,28 @@ Inserto Paises
 ============================================================ 
 */
 
-/*
-============================================================
-Paises Conmebol
-============================================================
-*/
---Inserto Argentina
-exec MfSPabm.altaPais 'Argentina'
-go
+DECLARE @Paises TABLE (fila INT IDENTITY(1,1) PRIMARY KEY, nombre NVARCHAR(60));
+INSERT INTO @Paises (nombre) VALUES
+    (N'Argentina'), (N'Brasil'), (N'Uruguay'), (N'Colombia'), (N'Ecuador'), (N'Paraguay'),
+    (N'Chile'), (N'China'), (N'Francia'), (N'Alemania'), (N'España'), (N'Inglaterra'),
+    (N'Portugal'), (N'Qatar'), (N'Rusia'), (N'Sudáfrica'), (N'Suecia'),
+    (N'Países Bajos'), (N'Croacia'), (N'Italia'), (N'Bélgica'), (N'Polonia'), (N'Austria'),
+    (N'Noruega'), (N'Suiza'), (N'Serbia'), (N'México'), (N'Estados Unidos'), (N'Canadá'),
+    (N'Costa Rica'), (N'Marruecos'), (N'Senegal'), (N'Nigeria'), (N'Costa de Marfil'),
+    (N'Egipto'), (N'Japón'), (N'Corea del Sur'), (N'Australia'), (N'Eslovenia'),
+    (N'Camerún'), (N'Dinamarca'), (N'Nueva Zelanda');
 
---Inserto Brasil
-exec MfSPabm.altaPais 'Brasil'
-go
+DECLARE @filaPais INT = 1;
+DECLARE @totalPaises INT = (SELECT COUNT(*) FROM @Paises);
+DECLARE @nombrePais NVARCHAR(60);
 
---Inserto Uruguay
-exec MfSPabm.altaPais 'Uruguay'
-go
-
---Inserto Colombia
-exec MfSPabm.altaPais 'Colombia'
-go
-
---Inserto Ecuador
-exec MfSPabm.altaPais 'Ecuador'
-go
-
---Inserto Paraguay
-exec MfSPabm.altaPais 'Paraguay'
-go
-
-/*
-============================================================
-Paises UEFA
-============================================================
-*/
-
---Inserto Francia
-exec MfSPabm.altaPais 'Francia'
-go
-
---Inserto Alemania
-exec MfSPabm.altaPais 'Alemania'
-go
-
---Inserto España
-exec MfSPabm.altaPais 'España'
-go
-
---Inserto Inglaterra
-exec MfSPabm.altaPais 'Inglaterra'
-go
-
---Inserto Portugal
-exec MfSPabm.altaPais 'Portugal'
-go
-
---Inserto Paises Bajos
-exec MfSPabm.altaPais 'Paises Bajos'
-go
-
---Inserto Croacia
-exec MfSPabm.altaPais 'Croacia'
-go
-
---Inserto Italia
-exec MfSPabm.altaPais 'Italia'
-go
-
---Inserto Bélgica
-exec MfSPabm.altaPais 'Bélgica'
-go
-
---Inserto Polonia
-exec MfSPabm.altaPais 'Polonia'
-go
-
---Inserto Austria
-exec MfSPabm.altaPais 'Austria'
-go
-
---Inserto Noruega
-exec MfSPabm.altaPais 'Noruega'
-go
-
---Inserto Suiza
-exec MfSPabm.altaPais 'Suiza'
-go
-
---Inserto Serbia
-exec MfSPabm.altaPais 'Serbia'
-go
-
-
-/*
-============================================================
-Paises CONCACAF
-============================================================
-*/
-
---Inserto México
-exec MfSPabm.altaPais 'México'
-go
-
---Inserto USA
-exec MfSPabm.altaPais 'USA'
-go
-
---Inserto Canadá
-exec MfSPabm.altaPais 'Canadá'
-go
-
---Inserto Costa Rica
-exec MfSPabm.altaPais 'Costa Rica'
-go
-
-/*
-============================================================
-Paises CAF
-============================================================
-*/
-
---Inserto Marruecos
-exec MfSPabm.altaPais 'Marruecos'
-go
-
---Inserto Senegal
-exec MfSPabm.altaPais 'Senegal'
-go
-
---Inserto Nigeria
-exec MfSPabm.altaPais 'Nigeria'
-go
-
---Inserto Costa de Marfil
-exec MfSPabm.altaPais 'Costa de Marfil'
-go
-
---Inserto Egipto
-exec MfSPabm.altaPais 'Egipto'
-go
-
-/*
-============================================================
-Paises AFC
-============================================================
-*/
-
---Inserto Japon
-exec MfSPabm.altaPais 'Japon'
-go
-
---Inserto Corea del Sur
-exec MfSPabm.altaPais 'Corea del Sur'
-go
-
-/*
-============================================================
-Paises OFC
-============================================================
-*/
-
---Inserto Australia
-exec MfSPabm.altaPais 'Australia'
-go
+WHILE @filaPais <= @totalPaises
+BEGIN
+    SELECT @nombrePais = nombre FROM @Paises WHERE fila = @filaPais;
+    IF NOT EXISTS (SELECT 1 FROM Mundial.Pais WHERE nombre = @nombrePais)
+        EXEC MfSPabm.altaPais @nombrePais;
+    SET @filaPais += 1;
+END
 
 --Insertado correctamente
 select * from Mundial.Pais
@@ -184,40 +43,28 @@ go
    Se insertan vía SP para respetar validaciones.
    ============================================================ */
 
--- CONMEBOL (América del Sur)
-EXEC MfSPabm.Confederacion_Alta
-    @nombre = N'Confederación Sudamericana de Fútbol',
-    @sigla  = 'CONMEBOL'
-go
+DECLARE @Confederaciones TABLE (fila INT IDENTITY(1,1) PRIMARY KEY, nombre NVARCHAR(100), sigla VARCHAR(30));
+INSERT INTO @Confederaciones (nombre, sigla) VALUES
+    (N'Confederación Sudamericana de Fútbol', 'CONMEBOL'),
+    (N'Unión de Asociaciones Europeas de Fútbol', 'UEFA'),
+    (N'Confederación de Fútbol de Norte, Centroamérica y el Caribe', 'CONCACAF'),
+    (N'Confederación Africana de Fútbol', 'CAF'),
+    (N'Confederación Asiática de Fútbol', 'AFC'),
+    (N'Confederación de Fútbol de Oceanía', 'OFC');
 
--- UEFA (Europa)
-EXEC MfSPabm.Confederacion_Alta
-    @nombre = N'Unión de Asociaciones Europeas de Fútbol',
-    @sigla  = 'UEFA'
-go
+DECLARE @filaConfederacion INT = 1;
+DECLARE @totalConfederaciones INT = (SELECT COUNT(*) FROM @Confederaciones);
+DECLARE @nombreConfederacion NVARCHAR(100);
+DECLARE @siglaConfederacion VARCHAR(30);
 
--- CONCACAF (Norte, Centroamérica y Caribe)
-EXEC MfSPabm.Confederacion_Alta
-    @nombre = N'Confederación de Fútbol de Norte, Centroamérica y el Caribe',
-    @sigla  = 'CONCACAF'
-go
-
--- CAF (África)
-EXEC MfSPabm.Confederacion_Alta
-    @nombre = N'Confederación Africana de Fútbol',
-    @sigla  = 'CAF'
-    go
-
--- AFC (Asia)
-EXEC MfSPabm.Confederacion_Alta
-    @nombre = N'Confederación Asiática de Fútbol',
-    @sigla  = 'AFC'
-    go
-
--- OFC (Oceanía)
-EXEC MfSPabm.Confederacion_Alta
-    @nombre = N'Confederación de Fútbol de Oceanía',
-    @sigla  = 'OFC'
+WHILE @filaConfederacion <= @totalConfederaciones
+BEGIN
+    SELECT @nombreConfederacion = nombre, @siglaConfederacion = sigla
+    FROM @Confederaciones WHERE fila = @filaConfederacion;
+    IF NOT EXISTS (SELECT 1 FROM Mundial.Confederacion WHERE sigla = @siglaConfederacion)
+        EXEC MfSPabm.Confederacion_Alta @nombre = @nombreConfederacion, @sigla = @siglaConfederacion;
+    SET @filaConfederacion += 1;
+END
 GO
 
 --Insertado correctamente
@@ -230,117 +77,57 @@ go
 ============================================================ 
 */
 
-DECLARE @idPais INT;
+DECLARE @Selecciones TABLE (
+    fila INT IDENTITY(1,1) PRIMARY KEY,
+    pais NVARCHAR(60),
+    confederacion VARCHAR(30),
+    grupo CHAR(1)
+);
+INSERT INTO @Selecciones (pais, confederacion, grupo) VALUES
+    (N'Argentina', 'CONMEBOL', 'A'), (N'Francia', 'UEFA', 'A'),
+    (N'México', 'CONCACAF', 'A'), (N'Japón', 'AFC', 'A'),
+    (N'Brasil', 'CONMEBOL', 'B'), (N'España', 'UEFA', 'B'),
+    (N'Estados Unidos', 'CONCACAF', 'B'), (N'Marruecos', 'CAF', 'B'),
+    (N'Alemania', 'UEFA', 'C'), (N'Uruguay', 'CONMEBOL', 'C'),
+    (N'Senegal', 'CAF', 'C'), (N'Corea del Sur', 'AFC', 'C'),
+    (N'Inglaterra', 'UEFA', 'D'), (N'Colombia', 'CONMEBOL', 'D'),
+    (N'Nigeria', 'CAF', 'D'), (N'Canadá', 'CONCACAF', 'D'),
+    (N'Portugal', 'UEFA', 'E'), (N'Ecuador', 'CONMEBOL', 'E'),
+    (N'Egipto', 'CAF', 'E'), (N'Costa Rica', 'CONCACAF', 'E'),
+    (N'Italia', 'UEFA', 'F'), (N'Paraguay', 'CONMEBOL', 'F'),
+    (N'Camerún', 'CAF', 'F'), (N'Australia', 'OFC', 'F'),
+    (N'Países Bajos', 'UEFA', 'G'), (N'Bélgica', 'UEFA', 'G'),
+    (N'Croacia', 'UEFA', 'G'), (N'Dinamarca', 'UEFA', 'G'),
+    (N'Suiza', 'UEFA', 'H'), (N'Serbia', 'UEFA', 'H'),
+    (N'Polonia', 'UEFA', 'H'), (N'Austria', 'UEFA', 'H');
 
-/* ---------------- GRUPO A ---------------- */
-SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Argentina';
-EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'CONMEBOL', @Grupo = 'A';
+DECLARE @filaSeleccion INT = 1;
+DECLARE @totalSelecciones INT = (SELECT COUNT(*) FROM @Selecciones);
+DECLARE @paisSeleccion NVARCHAR(60);
+DECLARE @confederacionSeleccion VARCHAR(30);
+DECLARE @grupoSeleccion CHAR(1);
+DECLARE @idPaisSeleccion INT;
 
-SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Francia';
-EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'UEFA', @Grupo = 'A';
+WHILE @filaSeleccion <= @totalSelecciones
+BEGIN
+    SELECT
+        @paisSeleccion = pais,
+        @confederacionSeleccion = confederacion,
+        @grupoSeleccion = grupo
+    FROM @Selecciones WHERE fila = @filaSeleccion;
 
-SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'México';
-EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'CONCACAF', @Grupo = 'A';
+    SELECT @idPaisSeleccion = id_pais
+    FROM Mundial.Pais WHERE nombre = @paisSeleccion;
 
-DECLARE @idPais INT;
-SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Japon';
-EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'AFC', @Grupo = 'A';
+    IF @idPaisSeleccion IS NOT NULL
+       AND NOT EXISTS (SELECT 1 FROM Mundial.Seleccion WHERE id_pais = @idPaisSeleccion)
+        EXEC MfSPabm.altaSeleccion
+            @IDPais = @idPaisSeleccion,
+            @Confederacion = @confederacionSeleccion,
+            @Grupo = @grupoSeleccion;
 
-/* ---------------- GRUPO B ---------------- */
-
-SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Brasil';
-EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'CONMEBOL', @Grupo = 'B';
-go
-
-SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'España';
-EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'UEFA', @Grupo = 'B';
-go
-
-SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'USA';
-EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'CONCACAF', @Grupo = 'B';
-go
-
-SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Marruecos';
-EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'CAF', @Grupo = 'B';
-go
-/* ---------------- GRUPO C ---------------- */
-SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Alemania';
-EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'UEFA', @Grupo = 'C';
-
-SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Uruguay';
-EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'CONMEBOL', @Grupo = 'C';
-
-SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Senegal';
-EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'CAF', @Grupo = 'C';
-
-SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Corea del Sur';
-EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'AFC', @Grupo = 'C';
-
-/* ---------------- GRUPO D ---------------- */
-SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Inglaterra';
-EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'UEFA', @Grupo = 'D';
-
-SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Colombia';
-EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'CONMEBOL', @Grupo = 'D';
-
-SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Nigeria';
-EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'CAF', @Grupo = 'D';
-
-SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Canadá';
-EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'CONCACAF', @Grupo = 'D';
-
-/* ---------------- GRUPO E ---------------- */
-SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Portugal';
-EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'UEFA', @Grupo = 'E';
-
-SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Ecuador';
-EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'CONMEBOL', @Grupo = 'E';
-
-SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Egipto';
-EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'CAF', @Grupo = 'E';
-
-SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Costa Rica';
-EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'CONCACAF', @Grupo = 'E';
-
-/* ---------------- GRUPO F ---------------- */
-SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Italia';
-EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'UEFA', @Grupo = 'F';
-
-SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Paraguay';
-EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'CONMEBOL', @Grupo = 'F';
-
-SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Costa de Marfil';
-EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'CAF', @Grupo = 'F';
-
-SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Australia';
-EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'OFC', @Grupo = 'F';
-
-/* ---------------- GRUPO G ---------------- */
-SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Países Bajos';
-EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'UEFA', @Grupo = 'G';
-
-SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Bélgica';
-EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'UEFA', @Grupo = 'G';
-
-SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Croacia';
-EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'UEFA', @Grupo = 'G';
-
-SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Dinamarca';
-EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'UEFA', @Grupo = 'G';
-
-/* ---------------- GRUPO H ---------------- */
-DECLARE @idPais INT;
-SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Suiza';
-EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'UEFA', @Grupo = 'H';
-
-SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Serbia';
-EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'UEFA', @Grupo = 'H';
-
-SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Polonia';
-EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'UEFA', @Grupo = 'H';
-
-SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Austria';
-EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'UEFA', @Grupo = 'H';
+    SET @filaSeleccion += 1;
+END
 GO
 
 --Todos los grupos tienen 4 selecciones cada uno
@@ -589,6 +376,7 @@ BEGIN
     FROM @Jugadores j
     WHERE j.fila = @fila;
 
+    SET @idLista = NULL;
     -- Resuelvo la lista de convocados del país
     SELECT @idLista = lc.id_lista
     FROM Mundial.ListaConvocados lc
@@ -1382,7 +1170,8 @@ GO
 --    (partido, autor por apellido, asistente por apellido opcional)
 DECLARE @Goles TABLE (
     fila             INT IDENTITY(1,1) PRIMARY KEY,
-    id_partido       INT,
+    pais_local       NVARCHAR(100),
+    pais_visitante   NVARCHAR(100),
     apellido_autor   VARCHAR(50),
     apellido_asist   VARCHAR(50),   -- NULL si no hay asistencia
     minuto           INT,
@@ -1390,47 +1179,49 @@ DECLARE @Goles TABLE (
     periodo          VARCHAR(MAX)
 );
 
-INSERT INTO @Goles (id_partido, apellido_autor, apellido_asist, minuto, tipo, periodo) VALUES
+INSERT INTO @Goles (pais_local, pais_visitante, apellido_autor, apellido_asist, minuto, tipo, periodo) VALUES
 -- Partido 1: Argentina vs Francia (grupo A)
-(1, 'Messi',     'Álvarez',   23, 'Jugada',      'Primer tiempo'),
-(1, 'Mbappé',    'Griezmann', 45, 'Penal',       'Primer tiempo'),
-(1, 'Álvarez',   'Messi',     67, 'Jugada',      'Segundo tiempo'),
-(1, 'Mbappé',    NULL,        89, 'Cabezazo',    'Segundo tiempo'),
+(N'Argentina', N'Francia', 'Messi',     'Álvarez',   23, 'Jugada',      'Primer tiempo'),
+(N'Argentina', N'Francia', 'Mbappé',    'Griezmann', 45, 'Penal',       'Primer tiempo'),
+(N'Argentina', N'Francia', 'Alvarez',   'Messi',     67, 'Jugada',      'Segundo tiempo'),
+(N'Argentina', N'Francia', 'Mbappé',    NULL,        89, 'Cabezazo',    'Segundo tiempo'),
 
 -- Partido 2: México vs Japón (grupo A)
-(2, 'Lozano',    'Giménez',   12, 'Jugada',      'Primer tiempo'),
-(2, 'Kubo',      'Mitoma',    58, 'Tiro libre',  'Segundo tiempo'),
+(N'México', N'Japón', 'Lozano', 'Giménez', 12, 'Jugada', 'Primer tiempo'),
+(N'México', N'Japón', 'Kubo',   'Mitoma',  58, 'Tiro libre', 'Segundo tiempo'),
 
 -- Partido 3: Brasil vs España (grupo B)
-(3, 'Vinícius',  'Rodrygo',   34, 'Jugada',      'Primer tiempo'),
-(3, 'Pedri',     'Morata',    72, 'Jugada',      'Segundo tiempo'),
+(N'Brasil', N'España', 'Junior',   'Goes',    34, 'Jugada', 'Primer tiempo'),
+(N'Brasil', N'España', 'González', 'Morata',  72, 'Jugada', 'Segundo tiempo'),
 
 -- Partido 4: Estados Unidos vs Marruecos (grupo B)
-(4, 'Pulisic',   'McKennie',  41, 'Penal',       'Primer tiempo'),
-(4, 'Ziyech',    'Hakimi',    80, 'Jugada',      'Segundo tiempo'),
+(N'Estados Unidos', N'Marruecos', 'Pulisic', 'McKennie', 41, 'Penal', 'Primer tiempo'),
+(N'Estados Unidos', N'Marruecos', 'Ziyech',  'Hakimi',   80, 'Jugada', 'Segundo tiempo'),
 
 -- Partido 5: Alemania vs Uruguay (grupo C)
-(5, 'Musiala',   'Havertz',   18, 'Jugada',      'Primer tiempo'),
-(5, 'Núñez',     'Valverde',  55, 'Cabezazo',    'Segundo tiempo'),
-(5, 'Havertz',   'Kimmich',   78, 'Jugada',      'Segundo tiempo'),
+(N'Alemania', N'Uruguay', 'Musiala', 'Havertz',  18, 'Jugada', 'Primer tiempo'),
+(N'Alemania', N'Uruguay', 'Núñez',   'Valverde', 55, 'Cabezazo', 'Segundo tiempo'),
+(N'Alemania', N'Uruguay', 'Havertz', 'Kimmich',  78, 'Jugada', 'Segundo tiempo'),
 
 -- Partido 6: Senegal vs Corea del Sur (grupo C)
-(6, 'Mané',      'Gueye',     29, 'Jugada',      'Primer tiempo'),
-(6, 'Son',       'Lee',       63, 'Tiro libre',  'Segundo tiempo'),
+(N'Senegal', N'Corea del Sur', 'Mané', 'Gueye', 29, 'Jugada', 'Primer tiempo'),
+(N'Senegal', N'Corea del Sur', 'Heung-min', 'Kang-in', 63, 'Tiro libre', 'Segundo tiempo'),
 
 -- Partido 7: Inglaterra vs Colombia (grupo D)
-(7, 'Kane',      'Bellingham', 11, 'Penal',      'Primer tiempo'),
-(7, 'Díaz',      'Rodríguez', 44, 'Jugada',      'Primer tiempo'),
-(7, 'Bellingham',NULL,        90, 'Jugada',      'Segundo tiempo'),
+(N'Inglaterra', N'Colombia', 'Kane',       'Bellingham', 11, 'Penal', 'Primer tiempo'),
+(N'Inglaterra', N'Colombia', 'Díaz',       'Rodríguez',  44, 'Jugada', 'Primer tiempo'),
+(N'Inglaterra', N'Colombia', 'Bellingham', NULL,         90, 'Jugada', 'Segundo tiempo'),
 
 -- Partido 8: Nigeria vs Canadá (grupo D)
-(8, 'Osimhen',   'Lookman',   37, 'Jugada',      'Primer tiempo'),
-(8, 'Davies',    'David',     70, 'Jugada',      'Segundo tiempo');
+(N'Nigeria', N'Canadá', 'Osimhen', 'Lookman', 37, 'Jugada', 'Primer tiempo'),
+(N'Nigeria', N'Canadá', 'Davies',  'David',   70, 'Jugada', 'Segundo tiempo');
 
 -- 2) Recorro con WHILE 
 DECLARE @fila            INT = 0;
 DECLARE @totalFilas      INT;
 DECLARE @idPartido       INT;
+DECLARE @paisLocal       NVARCHAR(100);
+DECLARE @paisVisitante   NVARCHAR(100);
 DECLARE @apellidoAutor   VARCHAR(50);
 DECLARE @apellidoAsist   VARCHAR(50);
 DECLARE @minuto          INT;
@@ -1447,13 +1238,34 @@ BEGIN
     SET @fila = @fila + 1;
 
     SELECT
-        @idPartido     = id_partido,
+        @paisLocal     = pais_local,
+        @paisVisitante = pais_visitante,
         @apellidoAutor = apellido_autor,
         @apellidoAsist = apellido_asist,
         @minuto        = minuto,
         @tipo          = tipo,
         @periodo       = periodo
     FROM @Goles WHERE fila = @fila;
+
+    SET @idPartido = NULL;
+    SET @idAutor = NULL;
+    SET @idAsist = NULL;
+    SELECT TOP 1 @idPartido = p.id_partido
+    FROM Mundial.Partido p
+    JOIN Mundial.Seleccion sl ON sl.id_seleccion = p.id_seleccion_local
+    JOIN Mundial.Pais pl ON pl.id_pais = sl.id_pais
+    JOIN Mundial.Seleccion sv ON sv.id_seleccion = p.id_seleccion_visitante
+    JOIN Mundial.Pais pv ON pv.id_pais = sv.id_pais
+    WHERE pl.nombre = @paisLocal
+      AND pv.nombre = @paisVisitante
+    ORDER BY p.fecha_hora_local;
+
+    IF @idPartido IS NULL
+    BEGIN
+        PRINT '  SKIP gol fila ' + CONVERT(VARCHAR(3), @fila) +
+              ': no existe el partido ' + @paisLocal + ' vs ' + @paisVisitante;
+        CONTINUE;
+    END
 
     -- Resuelvo id_jugador_autor (debe pertenecer a una de las 2 selecciones del partido)
     SELECT @idAutor = j.id_jugador
@@ -1566,7 +1378,7 @@ BEGIN
     PRINT '--- Esquema: ' + @lineas + ' ---';
 
     BEGIN TRY
-        EXEC Mundial.usp_Esquema_Alta @lineas = @lineas;
+        EXEC MfSPabm.usp_Esquema_Alta @lineas = @lineas;
         PRINT '  Insertado.';
     END TRY
     BEGIN CATCH
@@ -1606,7 +1418,7 @@ SELECT @totalEsquemas = COUNT(*) FROM @Esquemas;
 
 IF @totalEsquemas = 0
 BEGIN
-    PRINT 'ERROR: no hay esquemas cargados. Corré primero usp_Esquema_Alta.';
+    PRINT 'ERROR: no hay esquemas cargados. Corré primero MfSPabm.usp_Esquema_Alta.';
     RETURN;
 END
 
@@ -1937,6 +1749,8 @@ BEGIN
     WHERE fila = @fila;
 
     -- 1) Resuelvo la selección y lista de convocados del país
+    SET @idSeleccion = NULL;
+    SET @idLista = NULL;
     SELECT @idSeleccion = s.id_seleccion, @idLista = lc.id_lista
     FROM Mundial.Seleccion s
     INNER JOIN Mundial.Pais p ON p.id_pais = s.id_pais
@@ -1950,6 +1764,7 @@ BEGIN
     END
 
     -- 2) Resuelvo el jugador por apellido dentro de la lista
+    SET @idJugador = NULL;
     SELECT @idJugador = j.id_jugador
     FROM Mundial.Jugador j
     WHERE j.id_lista_convocados = @idLista
@@ -1962,6 +1777,7 @@ BEGIN
     END
 
     -- 3) Resuelvo la posición por nombre
+    SET @idPosicion = NULL;
     SELECT @idPosicion = id_posicion
     FROM Mundial.Posicion
     WHERE nombre = @posicion;
@@ -1974,6 +1790,7 @@ BEGIN
 
     -- 4) Resuelvo la formación del partido donde juega la selección
     --    (elijo la primera formación de la selección, por id)
+    SET @idFormacion = NULL;
     SELECT TOP 1 @idFormacion = f.id_formacion
     FROM Mundial.Formacion f
     WHERE f.id_seleccion = @idSeleccion
@@ -2442,19 +2259,22 @@ UPDATE Mundial.Pais SET huso_horario = CASE nombre
   WHEN 'Colombia' THEN 'UTC-05:00' WHEN 'Ecuador' THEN 'UTC-05:00' WHEN 'Paraguay' THEN 'UTC-04:00'
   WHEN 'Francia' THEN 'UTC+02:00' WHEN 'España' THEN 'UTC+02:00' WHEN 'Alemania' THEN 'UTC+02:00'
   WHEN 'Inglaterra' THEN 'UTC+01:00' WHEN 'Italia' THEN 'UTC+02:00' WHEN 'Portugal' THEN 'UTC+01:00'
-  WHEN 'Paises Bajos' THEN 'UTC+02:00' WHEN 'Bélgica' THEN 'UTC+02:00' WHEN 'Croacia' THEN 'UTC+02:00'
+  WHEN 'Países Bajos' THEN 'UTC+02:00' WHEN 'Bélgica' THEN 'UTC+02:00' WHEN 'Croacia' THEN 'UTC+02:00'
   WHEN 'Noruega' THEN 'UTC+02:00' WHEN 'Suiza' THEN 'UTC+02:00' WHEN 'Serbia' THEN 'UTC+02:00'
   WHEN 'Polonia' THEN 'UTC+02:00' WHEN 'Austria' THEN 'UTC+02:00' WHEN 'México' THEN 'UTC-06:00'
-  WHEN 'USA' THEN 'UTC-05:00' WHEN 'Estados Unidos' THEN 'UTC-05:00' WHEN 'Canadá' THEN 'UTC-05:00'
+  WHEN 'Estados Unidos' THEN 'UTC-05:00' WHEN 'Canadá' THEN 'UTC-05:00'
   WHEN 'Costa Rica' THEN 'UTC-06:00' WHEN 'Marruecos' THEN 'UTC+01:00' WHEN 'Senegal' THEN 'UTC+00:00'
   WHEN 'Nigeria' THEN 'UTC+01:00' WHEN 'Egipto' THEN 'UTC+02:00' WHEN 'Costa de Marfil' THEN 'UTC+00:00'
-  WHEN 'Japon' THEN 'UTC+09:00' WHEN 'Japón' THEN 'UTC+09:00' WHEN 'Corea del Sur' THEN 'UTC+09:00'
-  WHEN 'Australia' THEN 'UTC+10:00' ELSE huso_horario
+  WHEN 'Japón' THEN 'UTC+09:00' WHEN 'Corea del Sur' THEN 'UTC+09:00'
+  WHEN 'Australia' THEN 'UTC+10:00' WHEN 'Chile' THEN 'UTC-04:00' WHEN 'China' THEN 'UTC+08:00'
+  WHEN 'Qatar' THEN 'UTC+03:00' WHEN 'Rusia' THEN 'UTC+03:00' WHEN 'Sudáfrica' THEN 'UTC+02:00'
+  WHEN 'Suecia' THEN 'UTC+02:00' ELSE huso_horario
 END
 WHERE nombre IN (
   'Argentina','Brasil','Uruguay','Colombia','Ecuador','Paraguay','Francia','España','Alemania',
-  'Inglaterra','Italia','Portugal','Paises Bajos','Bélgica','Croacia','Noruega','Suiza','Serbia',
-  'Polonia','Austria','México','USA','Estados Unidos','Canadá','Costa Rica','Marruecos','Senegal',
-  'Nigeria','Egipto','Costa de Marfil','Japon','Japón','Corea del Sur','Australia'
+  'Inglaterra','Italia','Portugal','Países Bajos','Bélgica','Croacia','Noruega','Suiza','Serbia',
+  'Polonia','Austria','México','Estados Unidos','Canadá','Costa Rica','Marruecos','Senegal',
+  'Nigeria','Egipto','Costa de Marfil','Japón','Corea del Sur','Australia','Chile','China','Qatar',
+  'Rusia','Sudáfrica','Suecia'
 );
 GO

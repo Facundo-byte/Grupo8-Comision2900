@@ -75,7 +75,7 @@ BEGIN
     BEGIN TRANSACTION;
     BEGIN TRY
         -- 1. Registrar la tarjeta mediante el ABM encapsulado
-        EXEC Mundial.Tarjeta_Alta
+        EXEC MfSPabm.Tarjeta_Alta
             @id_partido = @id_partido,
             @id_jugador = @id_jugador,
             @minuto = @minuto,
@@ -86,7 +86,7 @@ BEGIN
         -- 2. Si es Roja directa -> genera expulsion y suspension automatica
         IF @color = 'Roja'
         BEGIN
-            EXEC Mundial.Expulsion_Alta
+            EXEC MfSPabm.Expulsion_Alta
                 @id_tarjeta = @id_tarjeta_generada,
                 @tipoexpulsion = 'Roja';
 
@@ -106,7 +106,7 @@ BEGIN
 
             IF @amarillas_mismo_partido >= 2
             BEGIN
-                EXEC Mundial.Expulsion_Alta
+                EXEC MfSPabm.Expulsion_Alta
                     @id_tarjeta = @id_tarjeta_generada,
                     @tipoexpulsion = 'Doble amarilla';
 

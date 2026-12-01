@@ -46,15 +46,21 @@ BEGIN
     WHERE id_partido = @id_partido;
 
     IF @local IS NULL
-        ;THROW 51510, N'El partido indicado no existe.', 1;
+    BEGIN
+        THROW 51510, N'El partido indicado no existe.', 1;
+    END
 
     IF EXISTS (SELECT 1 FROM Mundial.Resultados WHERE id_partido = @id_partido)
-        ;THROW 51511, N'El partido ya tiene un resultado cargado.', 1;
+    BEGIN
+        THROW 51511, N'El partido ya tiene un resultado cargado.', 1;
+    END
 
     IF ISNULL(@empate, 0) = 1
     BEGIN
         IF @id_seleccion_ganadora IS NOT NULL OR @id_seleccion_perdedora IS NOT NULL
-            ;THROW 51512, N'Un empate no puede tener ganador ni perdedor.', 1;
+        BEGIN
+            THROW 51512, N'Un empate no puede tener ganador ni perdedor.', 1;
+        END
     END
     ELSE
     BEGIN
@@ -62,7 +68,9 @@ BEGIN
            OR @id_seleccion_ganadora = @id_seleccion_perdedora
            OR @id_seleccion_ganadora NOT IN (@local, @visitante)
            OR @id_seleccion_perdedora NOT IN (@local, @visitante)
-            ;THROW 51513, N'Ganador y perdedor deben ser las dos selecciones del partido.', 1;
+        BEGIN
+            THROW 51513, N'Ganador y perdedor deben ser las dos selecciones del partido.', 1;
+        END
     END
 
     INSERT INTO Mundial.Resultados (id_partido, id_seleccion_ganadora, id_seleccion_perdedora, empate)
@@ -82,7 +90,14 @@ BEGIN
     IF DATABASE_PRINCIPAL_ID('rol_consulta')            IS NULL CREATE ROLE rol_consulta;
 
     -- administrador: control total de la base
-    ALTER ROLE db_owner ADD MEMBER rol_administrador;
+    IF NOT EXISTS (
+        SELECT 1
+        FROM sys.database_role_members AS drm
+        JOIN sys.database_principals AS r ON r.principal_id = drm.role_principal_id
+        JOIN sys.database_principals AS m ON m.principal_id = drm.member_principal_id
+        WHERE r.name = N'db_owner' AND m.name = N'rol_administrador'
+    )
+        ALTER ROLE db_owner ADD MEMBER rol_administrador;
 
     -- cargador de resultados: eventos del partido solo por SP
     GRANT EXECUTE ON Mundial.Gol_Alta                TO rol_cargador_resultados;
@@ -109,27 +124,27 @@ BEGIN
     GRANT SELECT ON Mundial.Resultados   TO rol_cargador_resultados;
 
     -- gestor de publicidad: ABM de publicidad y asignacion de espacios
-    GRANT EXECUTE ON MfSPabm.usp_Anunciante_Alta                TO rol_gestor_publicidad;
-    GRANT EXECUTE ON MfSPabm.usp_Anunciante_Modificacion        TO rol_gestor_publicidad;
-    GRANT EXECUTE ON MfSPabm.usp_Anunciante_Baja                TO rol_gestor_publicidad;
-    GRANT EXECUTE ON MfSPabm.usp_Campania_Alta                  TO rol_gestor_publicidad;
-    GRANT EXECUTE ON MfSPabm.usp_Campania_Modificacion          TO rol_gestor_publicidad;
-    GRANT EXECUTE ON MfSPabm.usp_Campania_Baja                  TO rol_gestor_publicidad;
-    GRANT EXECUTE ON MfSPabm.usp_Pieza_publicitaria_Alta        TO rol_gestor_publicidad;
-    GRANT EXECUTE ON MfSPabm.usp_Pieza_publicitaria_Modificacion TO rol_gestor_publicidad;
-    GRANT EXECUTE ON MfSPabm.usp_Pieza_publicitaria_Baja        TO rol_gestor_publicidad;
-    GRANT EXECUTE ON MfSPabm.usp_Pieza_Mercado_Alta             TO rol_gestor_publicidad;
-    GRANT EXECUTE ON MfSPabm.usp_Pieza_Mercado_Modificacion     TO rol_gestor_publicidad;
-    GRANT EXECUTE ON MfSPabm.usp_Pieza_Mercado_Baja             TO rol_gestor_publicidad;
-    GRANT EXECUTE ON MfSPabm.usp_Franja_publicitaria_Alta       TO rol_gestor_publicidad;
-    GRANT EXECUTE ON MfSPabm.usp_Franja_publicitaria_Modificacion TO rol_gestor_publicidad;
-    GRANT EXECUTE ON MfSPabm.usp_Franja_publicitaria_Baja       TO rol_gestor_publicidad;
-    GRANT EXECUTE ON MfSPabm.usp_Espacio_publicitario_Alta      TO rol_gestor_publicidad;
-    GRANT EXECUTE ON MfSPabm.usp_Espacio_publicitario_Modificacion TO rol_gestor_publicidad;
-    GRANT EXECUTE ON MfSPabm.usp_Espacio_publicitario_Baja      TO rol_gestor_publicidad;
-    GRANT EXECUTE ON MfSPabm.usp_Anuncios_en_Partido_Alta       TO rol_gestor_publicidad;
-    GRANT EXECUTE ON MfSPabm.usp_Anuncios_en_Partido_Modificacion TO rol_gestor_publicidad;
-    GRANT EXECUTE ON MfSPabm.usp_Anuncios_en_Partido_Baja       TO rol_gestor_publicidad;
+    IF OBJECT_ID(N'MfSPabm.usp_Anunciante_Alta', N'P') IS NOT NULL GRANT EXECUTE ON MfSPabm.usp_Anunciante_Alta TO rol_gestor_publicidad;
+    IF OBJECT_ID(N'MfSPabm.usp_Anunciante_Modificacion', N'P') IS NOT NULL GRANT EXECUTE ON MfSPabm.usp_Anunciante_Modificacion TO rol_gestor_publicidad;
+    IF OBJECT_ID(N'MfSPabm.usp_Anunciante_Baja', N'P') IS NOT NULL GRANT EXECUTE ON MfSPabm.usp_Anunciante_Baja TO rol_gestor_publicidad;
+    IF OBJECT_ID(N'MfSPabm.usp_Campania_Alta', N'P') IS NOT NULL GRANT EXECUTE ON MfSPabm.usp_Campania_Alta TO rol_gestor_publicidad;
+    IF OBJECT_ID(N'MfSPabm.usp_Campania_Modificacion', N'P') IS NOT NULL GRANT EXECUTE ON MfSPabm.usp_Campania_Modificacion TO rol_gestor_publicidad;
+    IF OBJECT_ID(N'MfSPabm.usp_Campania_Baja', N'P') IS NOT NULL GRANT EXECUTE ON MfSPabm.usp_Campania_Baja TO rol_gestor_publicidad;
+    IF OBJECT_ID(N'MfSPabm.usp_Pieza_publicitaria_Alta', N'P') IS NOT NULL GRANT EXECUTE ON MfSPabm.usp_Pieza_publicitaria_Alta TO rol_gestor_publicidad;
+    IF OBJECT_ID(N'MfSPabm.usp_Pieza_publicitaria_Modificacion', N'P') IS NOT NULL GRANT EXECUTE ON MfSPabm.usp_Pieza_publicitaria_Modificacion TO rol_gestor_publicidad;
+    IF OBJECT_ID(N'MfSPabm.usp_Pieza_publicitaria_Baja', N'P') IS NOT NULL GRANT EXECUTE ON MfSPabm.usp_Pieza_publicitaria_Baja TO rol_gestor_publicidad;
+    IF OBJECT_ID(N'MfSPabm.usp_Pieza_Mercado_Alta', N'P') IS NOT NULL GRANT EXECUTE ON MfSPabm.usp_Pieza_Mercado_Alta TO rol_gestor_publicidad;
+    IF OBJECT_ID(N'MfSPabm.usp_Pieza_Mercado_Modificacion', N'P') IS NOT NULL GRANT EXECUTE ON MfSPabm.usp_Pieza_Mercado_Modificacion TO rol_gestor_publicidad;
+    IF OBJECT_ID(N'MfSPabm.usp_Pieza_Mercado_Baja', N'P') IS NOT NULL GRANT EXECUTE ON MfSPabm.usp_Pieza_Mercado_Baja TO rol_gestor_publicidad;
+    IF OBJECT_ID(N'MfSPabm.usp_Franja_publicitaria_Alta', N'P') IS NOT NULL GRANT EXECUTE ON MfSPabm.usp_Franja_publicitaria_Alta TO rol_gestor_publicidad;
+    IF OBJECT_ID(N'MfSPabm.usp_Franja_publicitaria_Modificacion', N'P') IS NOT NULL GRANT EXECUTE ON MfSPabm.usp_Franja_publicitaria_Modificacion TO rol_gestor_publicidad;
+    IF OBJECT_ID(N'MfSPabm.usp_Franja_publicitaria_Baja', N'P') IS NOT NULL GRANT EXECUTE ON MfSPabm.usp_Franja_publicitaria_Baja TO rol_gestor_publicidad;
+    IF OBJECT_ID(N'MfSPabm.usp_Espacio_publicitario_Alta', N'P') IS NOT NULL GRANT EXECUTE ON MfSPabm.usp_Espacio_publicitario_Alta TO rol_gestor_publicidad;
+    IF OBJECT_ID(N'MfSPabm.usp_Espacio_publicitario_Modificacion', N'P') IS NOT NULL GRANT EXECUTE ON MfSPabm.usp_Espacio_publicitario_Modificacion TO rol_gestor_publicidad;
+    IF OBJECT_ID(N'MfSPabm.usp_Espacio_publicitario_Baja', N'P') IS NOT NULL GRANT EXECUTE ON MfSPabm.usp_Espacio_publicitario_Baja TO rol_gestor_publicidad;
+    IF OBJECT_ID(N'MfSPabm.usp_Anuncios_en_Partido_Alta', N'P') IS NOT NULL GRANT EXECUTE ON MfSPabm.usp_Anuncios_en_Partido_Alta TO rol_gestor_publicidad;
+    IF OBJECT_ID(N'MfSPabm.usp_Anuncios_en_Partido_Modificacion', N'P') IS NOT NULL GRANT EXECUTE ON MfSPabm.usp_Anuncios_en_Partido_Modificacion TO rol_gestor_publicidad;
+    IF OBJECT_ID(N'MfSPabm.usp_Anuncios_en_Partido_Baja', N'P') IS NOT NULL GRANT EXECUTE ON MfSPabm.usp_Anuncios_en_Partido_Baja TO rol_gestor_publicidad;
     GRANT EXECUTE ON Mundial.usp_Asignar_Publicidad_Partido     TO rol_gestor_publicidad;
     GRANT EXECUTE ON Mundial.usp_Simular_PrimeTime_Partido      TO rol_gestor_publicidad;
     GRANT EXECUTE ON Mundial.usp_Inicializar_Espacios_Sede      TO rol_gestor_publicidad;
@@ -169,11 +184,15 @@ BEGIN
     DECLARE @sql NVARCHAR(MAX);
 
     IF @usuario IS NULL OR LTRIM(RTRIM(@usuario)) = N'' OR @clave IS NULL OR @rol IS NULL
-        ;THROW 51501, N'Usuario, clave y rol son obligatorios.', 1;
+    BEGIN
+        THROW 51501, N'Usuario, clave y rol son obligatorios.', 1;
+    END
 
     IF NOT EXISTS (SELECT 1 FROM sys.database_principals
                    WHERE name = @rol AND type = 'R' AND is_fixed_role = 0)
-        ;THROW 51502, N'El rol indicado no existe en la base.', 1;
+    BEGIN
+        THROW 51502, N'El rol indicado no existe en la base.', 1;
+    END
 
     IF NOT EXISTS (SELECT 1 FROM sys.server_principals WHERE name = @usuario)
     BEGIN

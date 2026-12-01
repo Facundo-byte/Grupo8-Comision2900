@@ -46,7 +46,14 @@ BEGIN
 END;
 GO
 
-EXEC MfReportes.Goleadores_PorSeleccion @id_seleccion = 100;  -- Argentina
+DECLARE @id_seleccion_argentina INT = (
+    SELECT s.id_seleccion
+    FROM Mundial.Seleccion s
+    JOIN Mundial.Pais p ON p.id_pais = s.id_pais
+    WHERE p.nombre = N'Argentina'
+);
+IF @id_seleccion_argentina IS NOT NULL
+    EXEC MfReportes.Goleadores_PorSeleccion @id_seleccion = @id_seleccion_argentina;
 go
 
 
@@ -89,7 +96,7 @@ BEGIN
 END;
 GO
 
-exec MfReportes.Goleadores_PorFase 'fase de grupos'
+-- Ejemplo (para validación): exec MfReportes.Goleadores_PorFase 'fase de grupos'
 go
 
 CREATE OR ALTER PROCEDURE MfReportes.Goleadores_Torneo

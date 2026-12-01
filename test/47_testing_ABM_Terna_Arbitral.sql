@@ -13,7 +13,7 @@ SET NOCOUNT ON;
 GO
 
 BEGIN TRY
-    EXEC Mundial.Terna_Arbitral_Alta @id_partido = 999999, @id_arbitro_principal = NULL, @id_asistente_1 = 1, @id_asistente_2 = 1, @id_cuarto_arbitro = 2, @id_arbitro_var = 3, @estado = N'Invalido';
+    EXEC MfSPabm.Terna_Arbitral_Alta @id_partido = 999999, @id_arbitro_principal = NULL, @id_asistente_1 = 1, @id_asistente_2 = 1, @id_cuarto_arbitro = 2, @id_arbitro_var = 3, @estado = N'Invalido';
 END TRY
 BEGIN CATCH
     PRINT N'B1 (esperado: mensaje agrupado con multiples errores de validacion) -> ' + ERROR_MESSAGE();

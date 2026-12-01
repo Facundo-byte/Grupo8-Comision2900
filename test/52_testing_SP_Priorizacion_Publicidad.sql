@@ -25,9 +25,9 @@ DECLARE @idPart INT = (
 DECLARE @pArg INT = (SELECT id_pais FROM Mundial.Pais WHERE nombre = 'Argentina');
 DECLARE @pBra INT = (SELECT id_pais FROM Mundial.Pais WHERE nombre = 'Brasil');
 DECLARE @pUsa INT = (SELECT id_pais FROM Mundial.Pais WHERE nombre = 'Estados Unidos');
-DECLARE @pJap INT = (SELECT id_pais FROM Mundial.Pais WHERE nombre = 'Japon');
+DECLARE @pJap INT = (SELECT id_pais FROM Mundial.Pais WHERE nombre = N'Japón');
 DECLARE @pAle INT = (SELECT id_pais FROM Mundial.Pais WHERE nombre = 'Alemania');
-DECLARE @pMex INT = (SELECT id_pais FROM Mundial.Pais WHERE nombre = 'Mexico');
+DECLARE @pMex INT = (SELECT id_pais FROM Mundial.Pais WHERE nombre = N'México');
 
 IF @idPart IS NULL OR @pArg IS NULL OR @pBra IS NULL OR @pUsa IS NULL OR @pJap IS NULL OR @pAle IS NULL OR @pMex IS NULL
     PRINT 'FALTAN DATOS: ejecutar seeds 28 a 31 primero.';

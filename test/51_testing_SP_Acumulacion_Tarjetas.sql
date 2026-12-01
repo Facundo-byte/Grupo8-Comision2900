@@ -30,9 +30,9 @@ IF @sede IS NULL OR @selArg IS NULL OR @selBra IS NULL OR @jugArg IS NULL
 ELSE
 BEGIN
     -- Crear 3 partidos consecutivos para simular acumulacion entre fechas
-    EXEC Mundial.Partido_Alta @sede, @selArg, @selBra, '2026-08-01 15:00:00', '2026-08-01 19:00:00', 1, 0, 50000, 'fasedegrupos', @p1 OUTPUT;
-    EXEC Mundial.Partido_Alta @sede, @selArg, @selBra, '2026-08-05 15:00:00', '2026-08-05 19:00:00', 2, 1, 52000, 'fasedegrupos', @p2 OUTPUT;
-    EXEC Mundial.Partido_Alta @sede, @selArg, @selBra, '2026-08-10 15:00:00', '2026-08-10 19:00:00', 1, 1, 55000, 'octavos de final', @p3 OUTPUT;
+    EXEC Mundial.Partido_Alta @sede, @selArg, @selBra, '2026-08-01 15:00:00', '2026-08-01 19:00:00', 'fasedegrupos', @p1 OUTPUT;
+    EXEC Mundial.Partido_Alta @sede, @selArg, @selBra, '2026-08-05 15:00:00', '2026-08-05 19:00:00', 'fasedegrupos', @p2 OUTPUT;
+    EXEC Mundial.Partido_Alta @sede, @selArg, @selBra, '2026-08-10 15:00:00', '2026-08-10 19:00:00', 'octavos de final', @p3 OUTPUT;
 
     -- Caso 1: Primera amarilla en Partido 1 -> NO suspende
     EXEC Mundial.usp_Registrar_Amonestacion_Y_Verificar_Suspension

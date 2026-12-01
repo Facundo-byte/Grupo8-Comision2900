@@ -259,8 +259,8 @@ go
 CREATE TABLE Mundial.Sede
 (
     id_sede INT IDENTITY(1,1) PRIMARY KEY,
-    nombre_estadio VARCHAR(100) NOT NULL,
-    ciudad VARCHAR(100) NOT NULL,
+    nombre_estadio NVARCHAR(100) NOT NULL,
+    ciudad NVARCHAR(100) NOT NULL,
     id_pais INT NOT NULL,
     capacidad INT NOT NULL,
     huso_horario VARCHAR(10) NOT NULL,
