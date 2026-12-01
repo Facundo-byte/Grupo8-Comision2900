@@ -217,8 +217,10 @@ GO
 EXEC MfSeguridad.CrearRoles;
 GO
 
+
 EXEC MfSeguridad.CrearUsuarioRol N'administrador',       N'Admin#Mundial2026',    N'rol_administrador';
 EXEC MfSeguridad.CrearUsuarioRol N'cargadorDeResultados', N'Resultados#Mundial26', N'rol_cargador_resultados';
 EXEC MfSeguridad.CrearUsuarioRol N'gestorDePublicidad',   N'Publicidad#Mundial26', N'rol_gestor_publicidad';
 EXEC MfSeguridad.CrearUsuarioRol N'usuarioConsulta',      N'Consulta#Mundial26',   N'rol_consulta';
 GO
+

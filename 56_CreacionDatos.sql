@@ -101,12 +101,20 @@ INSERT INTO @Selecciones (pais, confederacion, grupo) VALUES
     (N'Suiza', 'UEFA', 'H'), (N'Serbia', 'UEFA', 'H'),
     (N'Polonia', 'UEFA', 'H'), (N'Austria', 'UEFA', 'H');
 
+<<<<<<< HEAD
+select p.nombre from Mundial.Pais p
+
+/* ---------------- GRUPO A ---------------- */
+SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Argentina';
+EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'CONMEBOL', @Grupo = 'A';
+=======
 DECLARE @filaSeleccion INT = 1;
 DECLARE @totalSelecciones INT = (SELECT COUNT(*) FROM @Selecciones);
 DECLARE @paisSeleccion NVARCHAR(60);
 DECLARE @confederacionSeleccion VARCHAR(30);
 DECLARE @grupoSeleccion CHAR(1);
 DECLARE @idPaisSeleccion INT;
+>>>>>>> origin/main
 
 WHILE @filaSeleccion <= @totalSelecciones
 BEGIN
@@ -126,8 +134,106 @@ BEGIN
             @Confederacion = @confederacionSeleccion,
             @Grupo = @grupoSeleccion;
 
+<<<<<<< HEAD
+/* ---------------- GRUPO B ---------------- */
+
+SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Brasil';
+EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'CONMEBOL', @Grupo = 'B';
+go
+
+SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'España';
+EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'UEFA', @Grupo = 'B';
+go
+
+SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'USA';
+EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'CONCACAF', @Grupo = 'B';
+go
+
+SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Marruecos';
+EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'CAF', @Grupo = 'B';
+go
+/* ---------------- GRUPO C ---------------- */
+SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Alemania';
+EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'UEFA', @Grupo = 'C';
+
+SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Uruguay';
+EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'CONMEBOL', @Grupo = 'C';
+
+SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Senegal';
+EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'CAF', @Grupo = 'C';
+
+SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Corea del Sur';
+EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'AFC', @Grupo = 'C';
+
+/* ---------------- GRUPO D ---------------- */
+SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Inglaterra';
+EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'UEFA', @Grupo = 'D';
+
+SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Colombia';
+EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'CONMEBOL', @Grupo = 'D';
+
+SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Nigeria';
+EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'CAF', @Grupo = 'D';
+
+SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Canadá';
+EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'CONCACAF', @Grupo = 'D';
+
+/* ---------------- GRUPO E ---------------- */
+SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Portugal';
+EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'UEFA', @Grupo = 'E';
+
+SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Ecuador';
+EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'CONMEBOL', @Grupo = 'E';
+
+SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Egipto';
+EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'CAF', @Grupo = 'E';
+
+SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Costa Rica';
+EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'CONCACAF', @Grupo = 'E';
+
+/* ---------------- GRUPO F ---------------- */
+SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Italia';
+EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'UEFA', @Grupo = 'F';
+
+SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Paraguay';
+EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'CONMEBOL', @Grupo = 'F';
+
+SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Costa de Marfil';
+EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'CAF', @Grupo = 'F';
+
+SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Australia';
+EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'OFC', @Grupo = 'F';
+
+/* ---------------- GRUPO G ---------------- */
+SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Paises Bajos';
+EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'UEFA', @Grupo = 'G';
+
+SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Bélgica';
+EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'UEFA', @Grupo = 'G';
+
+SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Croacia';
+EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'UEFA', @Grupo = 'G';
+
+SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Noruega';
+EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'UEFA', @Grupo = 'G';
+
+/* ---------------- GRUPO H ---------------- */
+DECLARE @idPais INT;
+SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Suiza';
+EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'UEFA', @Grupo = 'H';
+
+SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Serbia';
+EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'UEFA', @Grupo = 'H';
+
+SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Polonia';
+EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'UEFA', @Grupo = 'H';
+
+SELECT @idPais = id_pais FROM Mundial.Pais WHERE nombre = 'Austria';
+EXEC MfSPabm.altaSeleccion @IDPais = @idPais, @Confederacion = 'UEFA', @Grupo = 'H';
+=======
     SET @filaSeleccion += 1;
 END
+>>>>>>> origin/main
 GO
 
 --Todos los grupos tienen 4 selecciones cada uno
@@ -220,10 +326,10 @@ INSERT INTO @Jugadores (nombrePais, nombre, apellido, dorsal, club) VALUES
 ('México',       'Hirving',   'Lozano',     22, 'PSV'),
 ('México',       'Santiago',  'Giménez',     9, 'Feyenoord'),
 ('México',       'Edson',     'Álvarez',     4, 'West Ham'),
-('Japón',        'Shuichi',   'Gonda',       1, 'Shimizu S-Pulse'),
-('Japón',        'Takefusa',  'Kubo',       11, 'Real Sociedad'),
-('Japón',        'Kaoru',     'Mitoma',      9, 'Brighton'),
-('Japón',        'Wataru',    'Endo',        6, 'Liverpool'),
+('Japon',        'Takefusa',  'Kubo',       11, 'Real Sociedad'),
+('Japon',        'Wataru',    'Endo',        6, 'Liverpool'),
+('Japon',        'Kaoru',     'Mitoma',      9, 'Brighton'),
+('Japon',        'Shuichi',   'Gonda',       1, 'Shimizu S-Pulse'),
 
 -- GRUPO B
 ('Brasil',       'Alisson',   'Becker',      1, 'Liverpool'),
@@ -234,10 +340,10 @@ INSERT INTO @Jugadores (nombrePais, nombre, apellido, dorsal, club) VALUES
 ('España',       'Pedri',     'González',    8, 'Barcelona'),
 ('España',       'Álvaro',    'Morata',      7, 'Atlético Madrid'),
 ('España',       'Rodri',     'Hernández',  16, 'Manchester City'),
-('Estados Unidos','Matt',     'Turner',      1, 'Nottingham Forest'),
-('Estados Unidos','Christian','Pulisic',    10, 'AC Milan'),
-('Estados Unidos','Weston',   'McKennie',    8, 'Juventus'),
-('Estados Unidos','Tyler',    'Adams',       4, 'Bournemouth'),
+('USA',          'Christian','Pulisic',    10, 'AC Milan'),
+('USA',          'Weston',   'McKennie',    8, 'Juventus'),
+('USA',          'Tyler',    'Adams',       4, 'Bournemouth'),
+('USA',          'Matt',     'Turner',      1, 'Nottingham Forest'),
 ('Marruecos',    'Yassine',   'Bounou',      1, 'Al-Hilal'),
 ('Marruecos',    'Hakim',     'Ziyech',     10, 'Galatasaray'),
 ('Marruecos',    'Achraf',    'Hakimi',      2, 'PSG'),
@@ -306,20 +412,20 @@ INSERT INTO @Jugadores (nombrePais, nombre, apellido, dorsal, club) VALUES
 ('Paraguay',     'Miguel',    'Almirón',    10, 'Atlanta United'),
 ('Paraguay',     'Ramón',     'Sosa',        8, 'Nottingham Forest'),
 ('Paraguay',     'Gustavo',   'Gómez',       3, 'Palmeiras'),
-('Camerún',      'André',     'Onana',       1, 'Manchester United'),
-('Camerún',      'Vincent',   'Aboubakar',   9, 'Beşiktaş'),
-('Camerún',      'Karl',      'Toko Ekambi', 7, 'Abha'),
-('Camerún',      'Frank',     'Zambo Anguissa', 8, 'Napoli'),
+('Costa de Marfil',      'André',     'Onana',       1, 'Manchester United'),
+('Costa de Marfil',      'Vincent',   'Aboubakar',   9, 'Beşiktaş'),
+('Costa de Marfil',      'Karl',      'Toko Ekambi', 7, 'Abha'),
+('Costa de Marfil',      'Frank',     'Zambo Anguissa', 8, 'Napoli'),
 ('Australia',    'Mathew',    'Ryan',        1, 'AZ Alkmaar'),
 ('Australia',    'Jackson',   'Irvine',      6, 'St. Pauli'),
 ('Australia',    'Mitchell',  'Duke',        9, 'Machida Zelvia'),
 ('Australia',    'Harry',     'Souttar',     5, 'Sheffield United'),
 
 -- GRUPO G
-('Países Bajos', 'Bart',      'Verbruggen',  1, 'Brighton'),
-('Países Bajos', 'Virgil',    'van Dijk',    4, 'Liverpool'),
-('Países Bajos', 'Frenkie',   'de Jong',     8, 'Barcelona'),
-('Países Bajos', 'Cody',      'Gakpo',      11, 'Liverpool'),
+('Paises Bajos', 'Bart',      'Verbruggen',  1, 'Brighton'),
+('Paises Bajos', 'Virgil',    'van Dijk',    4, 'Liverpool'),
+('Paises Bajos', 'Frenkie',   'de Jong',     8, 'Barcelona'),
+('Paises Bajos', 'Cody',      'Gakpo',      11, 'Liverpool'),
 ('Bélgica',      'Koen',      'Casteels',    1, 'Al-Qadsiah'),
 ('Bélgica',      'Kevin',     'De Bruyne',   7, 'Napoli'),
 ('Bélgica',      'Romelu',    'Lukaku',      9, 'Napoli'),
@@ -328,10 +434,10 @@ INSERT INTO @Jugadores (nombrePais, nombre, apellido, dorsal, club) VALUES
 ('Croacia',      'Luka',      'Modrić',     10, 'AC Milan'),
 ('Croacia',      'Mateo',     'Kovačić',     8, 'Manchester City'),
 ('Croacia',      'Joško',     'Gvardiol',    4, 'Manchester City'),
-('Dinamarca',    'Kasper',    'Schmeichel',  1, 'Anderlecht'),
-('Dinamarca',    'Christian', 'Eriksen',    10, 'Wolfsburg'),
-('Dinamarca',    'Rasmus',    'Højlund',     9, 'Napoli'),
-('Dinamarca',    'Pierre-Emile','Højbjerg',  2, 'Marsella'),
+('Noruega',    'Kasper',    'Schmeichel',  1, 'Anderlecht'),
+('Noruega',    'Christian', 'Eriksen',    10, 'Wolfsburg'),
+('Noruega',    'Rasmus',    'Højlund',     9, 'Napoli'),
+('Noruega',    'Pierre-Emile','Højbjerg',  2, 'Marsella'),
 
 -- GRUPO H
 ('Suiza',        'Yann',      'Sommer',      1, 'Inter'),
@@ -484,7 +590,7 @@ INSERT INTO @Arbitros (nombre, apellido, fecha_nac, nombrePais, siglaConf, categ
 
 -- CONCACAF
 (N'César',      N'Ramos',     '1983-12-05', 'México',       'CONCACAF', N'FIFA', 1, N'Español'),
-(N'Ismail',     N'Elfath',    '1982-03-03', 'Estados Unidos','CONCACAF', N'FIFA', 1, N'Inglés'),
+(N'Ismail',     N'Elfath',    '1982-03-03', 'USA','CONCACAF', N'FIFA', 1, N'Inglés'),
 
 -- CAF
 (N'Victor',     N'Gomes',     '1976-12-30', 'Nigeria',      'CAF',      N'FIFA', 1, N'Inglés'),
@@ -668,9 +774,9 @@ DECLARE @Partidos TABLE (
 -- Fecha 1: 11/06/2026
 INSERT INTO @Partidos (grupo, fecha_num, local, visitante, nombre_estadio, hora_local) VALUES
 ('A', 1, N'Argentina',      N'Francia',         N'Estadio Monumental Antonio V. Liberti', '13:00'),
-('A', 1, N'México',         N'Japón',           N'Estadio Monumental Antonio V. Liberti', '16:00'),
+('A', 1, N'México',         N'Japon',           N'Estadio Monumental Antonio V. Liberti', '16:00'),
 ('B', 1, N'Brasil',         N'España',          N'Estadio Mario Alberto Kempes',          '13:00'),
-('B', 1, N'Estados Unidos', N'Marruecos',       N'Estadio Mario Alberto Kempes',          '16:00'),
+('B', 1, N'USA', N'Marruecos',       N'Estadio Mario Alberto Kempes',          '16:00'),
 ('C', 1, N'Alemania',       N'Uruguay',         N'Estadio Ciudad de La Plata',            '13:00'),
 ('C', 1, N'Senegal',        N'Corea del Sur',   N'Estadio Ciudad de La Plata',            '16:00'),
 ('D', 1, N'Inglaterra',     N'Colombia',        N'Estadio Malvinas Argentinas',           '13:00'),
@@ -678,16 +784,16 @@ INSERT INTO @Partidos (grupo, fecha_num, local, visitante, nombre_estadio, hora_
 ('E', 1, N'Portugal',       N'Ecuador',         N'Estadio Gigante de Arroyito',           '13:00'),
 ('E', 1, N'Egipto',         N'Costa Rica',      N'Estadio Gigante de Arroyito',           '16:00'),
 ('F', 1, N'Italia',         N'Paraguay',        N'Estadio Padre Ernesto Martearena',      '13:00'),
-('F', 1, N'Camerún',        N'Australia',       N'Estadio Padre Ernesto Martearena',      '16:00'),
-('G', 1, N'Países Bajos',   N'Bélgica',         N'Estadio Bicentenario de San Juan',      '13:00'),
-('G', 1, N'Croacia',        N'Dinamarca',       N'Estadio Bicentenario de San Juan',      '16:00'),
+('F', 1, N'Costa de Marfil',        N'Australia',       N'Estadio Padre Ernesto Martearena',      '16:00'),
+('G', 1, N'Paises Bajos',   N'Bélgica',         N'Estadio Bicentenario de San Juan',      '13:00'),
+('G', 1, N'Croacia',        N'Noruega',       N'Estadio Bicentenario de San Juan',      '16:00'),
 ('H', 1, N'Suiza',          N'Serbia',          N'Estadio Único de La Plata',             '13:00'),
 ('H', 1, N'Polonia',        N'Austria',         N'Estadio Único de La Plata',             '16:00'),
 
 -- Fecha 2: 15/06/2026
 ('A', 2, N'Argentina',      N'México',          N'Estadio Monumental Antonio V. Liberti', '13:00'),
-('A', 2, N'Francia',        N'Japón',           N'Estadio Monumental Antonio V. Liberti', '16:00'),
-('B', 2, N'Brasil',         N'Estados Unidos',  N'Estadio Mario Alberto Kempes',          '13:00'),
+('A', 2, N'Francia',        N'Japon',           N'Estadio Monumental Antonio V. Liberti', '16:00'),
+('B', 2, N'Brasil',         N'USA',  N'Estadio Mario Alberto Kempes',          '13:00'),
 ('B', 2, N'España',         N'Marruecos',       N'Estadio Mario Alberto Kempes',          '16:00'),
 ('C', 2, N'Alemania',       N'Senegal',         N'Estadio Ciudad de La Plata',            '13:00'),
 ('C', 2, N'Uruguay',        N'Corea del Sur',   N'Estadio Ciudad de La Plata',            '16:00'),
@@ -695,18 +801,18 @@ INSERT INTO @Partidos (grupo, fecha_num, local, visitante, nombre_estadio, hora_
 ('D', 2, N'Colombia',       N'Canadá',          N'Estadio Malvinas Argentinas',           '16:00'),
 ('E', 2, N'Portugal',       N'Egipto',          N'Estadio Gigante de Arroyito',           '13:00'),
 ('E', 2, N'Ecuador',        N'Costa Rica',      N'Estadio Gigante de Arroyito',           '16:00'),
-('F', 2, N'Italia',         N'Camerún',         N'Estadio Padre Ernesto Martearena',      '13:00'),
+('F', 2, N'Italia',         N'Costa de Marfil',         N'Estadio Padre Ernesto Martearena',      '13:00'),
 ('F', 2, N'Paraguay',       N'Australia',       N'Estadio Padre Ernesto Martearena',      '16:00'),
-('G', 2, N'Países Bajos',   N'Croacia',         N'Estadio Bicentenario de San Juan',      '13:00'),
-('G', 2, N'Bélgica',        N'Dinamarca',       N'Estadio Bicentenario de San Juan',      '16:00'),
+('G', 2, N'Paises Bajos',   N'Croacia',         N'Estadio Bicentenario de San Juan',      '13:00'),
+('G', 2, N'Bélgica',        N'Noruega',       N'Estadio Bicentenario de San Juan',      '16:00'),
 ('H', 2, N'Suiza',          N'Polonia',         N'Estadio Único de La Plata',             '13:00'),
 ('H', 2, N'Serbia',         N'Austria',         N'Estadio Único de La Plata',             '16:00'),
 
 -- Fecha 3: 19/06/2026 (simultáneos por grupo)
-('A', 3, N'Argentina',      N'Japón',           N'Estadio Monumental Antonio V. Liberti', '16:00'),
+('A', 3, N'Argentina',      N'Japon',           N'Estadio Monumental Antonio V. Liberti', '16:00'),
 ('A', 3, N'Francia',        N'México',          N'Estadio José Amalfitani',               '16:00'),
 ('B', 3, N'Brasil',         N'Marruecos',       N'Estadio Mario Alberto Kempes',          '16:00'),
-('B', 3, N'España',         N'Estados Unidos',  N'Estadio Tomás Adolfo Ducó',             '16:00'),
+('B', 3, N'España',         N'USA',  N'Estadio Tomás Adolfo Ducó',             '16:00'),
 ('C', 3, N'Alemania',       N'Corea del Sur',   N'Estadio Ciudad de La Plata',            '16:00'),
 ('C', 3, N'Uruguay',        N'Senegal',         N'Estadio Libertadores de América',       '16:00'),
 ('D', 3, N'Inglaterra',     N'Canadá',          N'Estadio Malvinas Argentinas',           '16:00'),
@@ -714,8 +820,8 @@ INSERT INTO @Partidos (grupo, fecha_num, local, visitante, nombre_estadio, hora_
 ('E', 3, N'Portugal',       N'Costa Rica',      N'Estadio Gigante de Arroyito',           '16:00'),
 ('E', 3, N'Ecuador',        N'Egipto',          N'Estadio Padre Ernesto Martearena',      '16:00'),
 ('F', 3, N'Italia',         N'Australia',       N'Estadio Bicentenario de San Juan',      '16:00'),
-('F', 3, N'Paraguay',       N'Camerún',         N'Estadio Monumental Antonio V. Liberti', '16:00'),
-('G', 3, N'Países Bajos',   N'Dinamarca',       N'Estadio Ciudad de La Plata',            '16:00'),
+('F', 3, N'Paraguay',       N'Costa de Marfil',         N'Estadio Monumental Antonio V. Liberti', '16:00'),
+('G', 3, N'Paises Bajos',   N'Noruega',       N'Estadio Ciudad de La Plata',            '16:00'),
 ('G', 3, N'Bélgica',        N'Croacia',         N'Estadio Libertadores de América',       '16:00'),
 ('H', 3, N'Suiza',          N'Austria',         N'Estadio Malvinas Argentinas',           '16:00'),
 ('H', 3, N'Serbia',         N'Polonia',         N'Estadio Único de La Plata',             '16:00');
@@ -844,8 +950,6 @@ GO
 select * from Mundial.Cuerpo_tecnico
 go
 
-USE MundialDeFutbol;
-GO
 
 /* 
 ============================================================
@@ -874,9 +978,9 @@ INSERT INTO @Tecnicos (nombrePais, nombre, apellido, rol) VALUES
 ('México',        'Javier',      'Aguirre',      'DT'),
 ('México',        'Rafael',      'Márquez',      'AYUDANTE'),
 ('México',        'Carlos',      'Pecanha',      'PREPARADOR_FISICO'),
-('Japón',         'Hajime',      'Moriyasu',     'DT'),
-('Japón',         'Ryoichi',     'Maeda',        'AYUDANTE'),
-('Japón',         'Yasuhiro',    'Yoshida',      'PREPARADOR_FISICO'),
+('Japon',         'Hajime',      'Moriyasu',     'DT'),
+('Japon',         'Ryoichi',     'Maeda',        'AYUDANTE'),
+('Japon',         'Yasuhiro',    'Yoshida',      'PREPARADOR_FISICO'),
 
 -- GRUPO B
 ('Brasil',        'Dorival',     'Júnior',       'DT'),
@@ -885,9 +989,9 @@ INSERT INTO @Tecnicos (nombrePais, nombre, apellido, rol) VALUES
 ('España',        'Luis',        'de la Fuente', 'DT'),
 ('España',        'Pablo',       'Amestoy',      'AYUDANTE'),
 ('España',        'Carlos',      'Cruz',         'PREPARADOR_FISICO'),
-('Estados Unidos','Mauricio',    'Pochettino',   'DT'),
-('Estados Unidos','Jesús',       'Pérez',        'AYUDANTE'),
-('Estados Unidos','Antonio',     'Pintus',       'PREPARADOR_FISICO'),
+('USA','Mauricio',    'Pochettino',   'DT'),
+('USA','Jesús',       'Pérez',        'AYUDANTE'),
+('USA','Antonio',     'Pintus',       'PREPARADOR_FISICO'),
 ('Marruecos',     'Walid',       'Regragui',     'DT'),
 ('Marruecos',     'Rachid',      'Benmahmoud',   'AYUDANTE'),
 ('Marruecos',     'Hassan',      'El Amrani',    'PREPARADOR_FISICO'),
@@ -941,26 +1045,26 @@ INSERT INTO @Tecnicos (nombrePais, nombre, apellido, rol) VALUES
 ('Paraguay',      'Gustavo',     'Alfaro',       'DT'),
 ('Paraguay',      'Carlos',      'González',     'AYUDANTE'),
 ('Paraguay',      'Osvaldo',     'Ferraro',      'PREPARADOR_FISICO'),
-('Camerún',       'Marc',        'Brys',         'DT'),
-('Camerún',       'Eric',        'Batang',       'AYUDANTE'),
-('Camerún',       'Serge',       'Mvondo',       'PREPARADOR_FISICO'),
+('Costa de Marfil',       'Marc',        'Brys',         'DT'),
+('Costa de Marfil',       'Eric',        'Batang',       'AYUDANTE'),
+('Costa de Marfil',       'Serge',       'Mvondo',       'PREPARADOR_FISICO'),
 ('Australia',     'Tony',        'Popovic',      'DT'),
 ('Australia',     'Hayden',      'Foxe',         'AYUDANTE'),
 ('Australia',     'Andrew',      'Clark',        'PREPARADOR_FISICO'),
 
 -- GRUPO G
-('Países Bajos',  'Ronald',      'Koeman',       'DT'),
-('Países Bajos',  'Erwin',       'Koeman',       'AYUDANTE'),
-('Países Bajos',  'René',        'Wormhoudt',    'PREPARADOR_FISICO'),
+('Paises Bajos',  'Ronald',      'Koeman',       'DT'),
+('Paises Bajos',  'Erwin',       'Koeman',       'AYUDANTE'),
+('Paises Bajos',  'René',        'Wormhoudt',    'PREPARADOR_FISICO'),
 ('Bélgica',       'Rudi',        'Garcia',       'DT'),
 ('Bélgica',       'Frédéric',    'Goncalves',    'AYUDANTE'),
 ('Bélgica',       'Bram',        'Geirnaert',    'PREPARADOR_FISICO'),
 ('Croacia',       'Zlatko',      'Dalić',        'DT'),
 ('Croacia',       'Ivica',       'Olić',         'AYUDANTE'),
 ('Croacia',       'Luka',        'Milanović',    'PREPARADOR_FISICO'),
-('Dinamarca',     'Brian',       'Riemer',       'DT'),
-('Dinamarca',     'Morten',      'Wieghorst',    'AYUDANTE'),
-('Dinamarca',     'Christian',   'Clausen',      'PREPARADOR_FISICO'),
+('Noruega',     'Brian',       'Riemer',       'DT'),
+('Noruega',     'Morten',      'Wieghorst',    'AYUDANTE'),
+('Noruega',     'Christian',   'Clausen',      'PREPARADOR_FISICO'),
 
 -- GRUPO H
 ('Suiza',         'Murat',       'Yakin',        'DT'),
@@ -1213,8 +1317,192 @@ INSERT INTO @Goles (pais_local, pais_visitante, apellido_autor, apellido_asist, 
 (N'Inglaterra', N'Colombia', 'Bellingham', NULL,         90, 'Jugada', 'Segundo tiempo'),
 
 -- Partido 8: Nigeria vs Canadá (grupo D)
+<<<<<<< HEAD
+(8, 'Osimhen',   'Lookman',   37, 'Jugada',      'Primer tiempo'),
+(8, 'Davies',    'David',     70, 'Jugada',      'Segundo tiempo'),
+
+-- Partido 9: Portugal vs Ecuador (grupo E)
+(9,  'Ronaldo',    'Fernandes', 22, 'Jugada',      'Primer tiempo'),
+(9,  'Valencia',   'Caicedo',   55, 'Cabezazo',    'Segundo tiempo'),
+(9,  'Fernandes',  'Silva',     78, 'Jugada',      'Segundo tiempo'),
+
+-- Partido 10: Egipto vs Costa Rica (grupo E)
+(10, 'Salah',      'Marmoush',  34, 'Jugada',      'Primer tiempo'),
+(10, 'Campbell',   'Ugalde',    72, 'Penal',       'Segundo tiempo'),
+
+-- Partido 11: Italia vs Paraguay (grupo F)
+(11, 'Chiesa',     'Barella',   19, 'Jugada',      'Primer tiempo'),
+(11, 'Sanabria',   'Almirón',   61, 'Cabezazo',    'Segundo tiempo'),
+
+-- Partido 12: Camerún vs Australia (grupo F)
+(12, 'Aboubakar',  'Toko Ekambi', 28, 'Jugada',    'Primer tiempo'),
+(12, 'Duke',       'Irvine',    83, 'Penal',       'Segundo tiempo'),
+
+-- Partido 13: Países Bajos vs Bélgica (grupo G)
+(13, 'Gakpo',      'de Jong',   37, 'Jugada',      'Primer tiempo'),
+(13, 'Lukaku',     'De Bruyne', 68, 'Cabezazo',    'Segundo tiempo'),
+
+-- Partido 14: Croacia vs Dinamarca (grupo G)
+(14, 'Modrić',     'Kovačić',   44, 'Tiro libre',  'Primer tiempo'),
+(14, 'Højlund',    'Eriksen',   77, 'Jugada',      'Segundo tiempo'),
+
+-- Partido 15: Suiza vs Serbia (grupo H)
+(15, 'Embolo',     'Xhaka',     26, 'Jugada',      'Primer tiempo'),
+(15, 'Vlahović',   'Milinković-Savić', 59, 'Cabezazo', 'Segundo tiempo'),
+(15, 'Xhaka',      NULL,        90, 'Penal',       'Segundo tiempo'),
+
+-- Partido 16: Polonia vs Austria (grupo H)
+(16, 'Lewandowski', 'Zieliński', 31, 'Jugada',     'Primer tiempo'),
+(16, 'Arnautović', 'Sabitzer',  74, 'Cabezazo',    'Segundo tiempo'),
+
+-- ================= FECHA 2 (partidos 17-32) =================
+-- Partido 17: Argentina vs México (grupo A)
+(17, 'Messi',      'Álvarez',   14, 'Jugada',      'Primer tiempo'),
+(17, 'Lozano',     'Giménez',   52, 'Jugada',      'Segundo tiempo'),
+(17, 'Álvarez',    'Fernández', 88, 'Cabezazo',    'Segundo tiempo'),
+
+-- Partido 18: Francia vs Japón (grupo A)
+(18, 'Mbappé',     'Griezmann', 21, 'Jugada',      'Primer tiempo'),
+(18, 'Kubo',       'Mitoma',    67, 'Tiro libre',  'Segundo tiempo'),
+
+-- Partido 19: Brasil vs Estados Unidos (grupo B)
+(19, 'Vinícius',   'Rodrygo',   33, 'Jugada',      'Primer tiempo'),
+(19, 'Pulisic',    'McKennie',  58, 'Penal',       'Segundo tiempo'),
+(19, 'Rodrygo',    'Júnior',    81, 'Jugada',      'Segundo tiempo'),
+
+-- Partido 20: España vs Marruecos (grupo B)
+(20, 'Morata',     'Pedri',     27, 'Cabezazo',    'Primer tiempo'),
+(20, 'Ziyech',     'Hakimi',    63, 'Jugada',      'Segundo tiempo'),
+
+-- Partido 21: Alemania vs Senegal (grupo C)
+(21, 'Havertz',    'Musiala',   11, 'Jugada',      'Primer tiempo'),
+(21, 'Mané',       'Gueye',     48, 'Penal',       'Segundo tiempo'),
+(21, 'Musiala',    'Kimmich',   76, 'Jugada',      'Segundo tiempo'),
+
+-- Partido 22: Uruguay vs Corea del Sur (grupo C)
+(22, 'Núñez',      'Valverde',  39, 'Cabezazo',    'Primer tiempo'),
+(22, 'Son',        'Lee',       70, 'Tiro libre',  'Segundo tiempo'),
+
+-- Partido 23: Inglaterra vs Nigeria (grupo D)
+(23, 'Kane',       'Bellingham', 18, 'Penal',      'Primer tiempo'),
+(23, 'Osimhen',    'Lookman',   55, 'Jugada',      'Segundo tiempo'),
+
+-- Partido 24: Colombia vs Canadá (grupo D)
+(24, 'Díaz',       'Rodríguez', 29, 'Jugada',      'Primer tiempo'),
+(24, 'David',      'Davies',    62, 'Cabezazo',    'Segundo tiempo'),
+(24, 'Durán',      'James',     85, 'Jugada',      'Segundo tiempo'),
+
+-- Partido 25: Portugal vs Egipto (grupo E)
+(25, 'Ronaldo',    'Fernandes', 24, 'Jugada',      'Primer tiempo'),
+(25, 'Salah',      'Marmoush',  57, 'Penal',       'Segundo tiempo'),
+
+-- Partido 26: Ecuador vs Costa Rica (grupo E)
+(26, 'Valencia',   'Caicedo',   36, 'Cabezazo',    'Primer tiempo'),
+(26, 'Ugalde',     'Campbell',  79, 'Jugada',      'Segundo tiempo'),
+
+-- Partido 27: Italia vs Camerún (grupo F)
+(27, 'Chiesa',     'Barella',   42, 'Jugada',      'Primer tiempo'),
+(27, 'Aboubakar',  'Toko Ekambi', 66, 'Penal',    'Segundo tiempo'),
+
+-- Partido 28: Paraguay vs Australia (grupo F)
+(28, 'Almirón',    'Sanabria',  16, 'Jugada',      'Primer tiempo'),
+(28, 'Duke',       'Irvine',    71, 'Cabezazo',    'Segundo tiempo'),
+(28, 'Sanabria',   'Sosa',      90, 'Jugada',      'Segundo tiempo'),
+
+-- Partido 29: Países Bajos vs Croacia (grupo G)
+(29, 'Gakpo',      'de Jong',   23, 'Jugada',      'Primer tiempo'),
+(29, 'Modrić',     'Kovačić',   64, 'Tiro libre',  'Segundo tiempo'),
+
+-- Partido 30: Bélgica vs Dinamarca (grupo G)
+(30, 'Lukaku',     'De Bruyne', 38, 'Cabezazo',    'Primer tiempo'),
+(30, 'Højlund',    'Eriksen',   73, 'Jugada',      'Segundo tiempo'),
+
+-- Partido 31: Suiza vs Polonia (grupo H)
+(31, 'Embolo',     'Xhaka',     31, 'Jugada',      'Primer tiempo'),
+(31, 'Lewandowski', 'Zieliński', 68, 'Penal',     'Segundo tiempo'),
+
+-- Partido 32: Serbia vs Austria (grupo H)
+(32, 'Vlahović',   'Milinković-Savić', 21, 'Jugada', 'Primer tiempo'),
+(32, 'Arnautović', 'Sabitzer',  58, 'Cabezazo',    'Segundo tiempo'),
+(32, 'Mitrović',   'Vlahović',  84, 'Jugada',      'Segundo tiempo'),
+
+-- ================= FECHA 3 (partidos 33-48) =================
+-- Partido 33: Argentina vs Japón (grupo A)
+(33, 'Messi',      'Álvarez',   12, 'Jugada',      'Primer tiempo'),
+(33, 'Kubo',       'Mitoma',    54, 'Tiro libre',  'Segundo tiempo'),
+(33, 'Álvarez',    'Messi',     80, 'Penal',       'Segundo tiempo'),
+
+-- Partido 34: Francia vs México (grupo A)
+(34, 'Mbappé',     'Griezmann', 17, 'Jugada',      'Primer tiempo'),
+(34, 'Lozano',     'Giménez',   63, 'Cabezazo',    'Segundo tiempo'),
+(34, 'Griezmann',  'Mbappé',    89, 'Jugada',      'Segundo tiempo'),
+
+-- Partido 35: Brasil vs Marruecos (grupo B)
+(35, 'Vinícius',   'Rodrygo',   28, 'Jugada',      'Primer tiempo'),
+(35, 'Ziyech',     'Hakimi',    71, 'Penal',       'Segundo tiempo'),
+
+-- Partido 36: España vs Estados Unidos (grupo B)
+(36, 'Morata',     'Pedri',     34, 'Cabezazo',    'Primer tiempo'),
+(36, 'Pulisic',    'McKennie',  69, 'Jugada',      'Segundo tiempo'),
+(36, 'Pedri',      'Morata',    86, 'Jugada',      'Segundo tiempo'),
+
+-- Partido 37: Alemania vs Corea del Sur (grupo C)
+(37, 'Havertz',    'Musiala',   19, 'Jugada',      'Primer tiempo'),
+(37, 'Son',        'Lee',       58, 'Tiro libre',  'Segundo tiempo'),
+(37, 'Musiala',    'Kimmich',   77, 'Jugada',      'Segundo tiempo'),
+
+-- Partido 38: Uruguay vs Senegal (grupo C)
+(38, 'Núñez',      'Valverde',  42, 'Cabezazo',    'Primer tiempo'),
+(38, 'Mané',       'Gueye',     68, 'Penal',       'Segundo tiempo'),
+
+-- Partido 39: Inglaterra vs Canadá (grupo D)
+(39, 'Kane',       'Bellingham', 25, 'Penal',      'Primer tiempo'),
+(39, 'David',      'Davies',    61, 'Jugada',      'Segundo tiempo'),
+(39, 'Bellingham', 'Saka',      88, 'Jugada',      'Segundo tiempo'),
+
+-- Partido 40: Colombia vs Nigeria (grupo D)
+(40, 'Díaz',       'Rodríguez', 33, 'Jugada',      'Primer tiempo'),
+(40, 'Osimhen',    'Lookman',   72, 'Cabezazo',    'Segundo tiempo'),
+
+-- Partido 41: Portugal vs Costa Rica (grupo E)
+(41, 'Ronaldo',    'Fernandes', 14, 'Jugada',      'Primer tiempo'),
+(41, 'Campbell',   'Ugalde',    59, 'Penal',       'Segundo tiempo'),
+(41, 'Fernandes',  'Silva',     83, 'Jugada',      'Segundo tiempo'),
+
+-- Partido 42: Ecuador vs Egipto (grupo E)
+(42, 'Valencia',   'Caicedo',   29, 'Cabezazo',    'Primer tiempo'),
+(42, 'Salah',      'Marmoush',  66, 'Jugada',      'Segundo tiempo'),
+
+-- Partido 43: Italia vs Australia (grupo F)
+(43, 'Chiesa',     'Barella',   22, 'Jugada',      'Primer tiempo'),
+(43, 'Duke',       'Irvine',    57, 'Cabezazo',    'Segundo tiempo'),
+(43, 'Barella',    'Chiesa',    84, 'Jugada',      'Segundo tiempo'),
+
+-- Partido 44: Paraguay vs Camerún (grupo F)
+(44, 'Almirón',    'Sanabria',  41, 'Jugada',      'Primer tiempo'),
+(44, 'Aboubakar',  'Toko Ekambi', 70, 'Penal',    'Segundo tiempo'),
+
+-- Partido 45: Países Bajos vs Dinamarca (grupo G)
+(45, 'Gakpo',      'de Jong',   27, 'Jugada',      'Primer tiempo'),
+(45, 'Højlund',    'Eriksen',   62, 'Cabezazo',    'Segundo tiempo'),
+(45, 'de Jong',    'Gakpo',     88, 'Jugada',      'Segundo tiempo'),
+
+-- Partido 46: Bélgica vs Croacia (grupo G)
+(46, 'Lukaku',     'De Bruyne', 36, 'Jugada',      'Primer tiempo'),
+(46, 'Modrić',     'Kovačić',   74, 'Tiro libre',  'Segundo tiempo'),
+
+-- Partido 47: Suiza vs Austria (grupo H)
+(47, 'Embolo',     'Xhaka',     18, 'Jugada',      'Primer tiempo'),
+(47, 'Arnautović', 'Sabitzer',  55, 'Cabezazo',    'Segundo tiempo'),
+(47, 'Xhaka',      'Akanji',    82, 'Penal',       'Segundo tiempo'),
+
+-- Partido 48: Serbia vs Polonia (grupo H)
+(48, 'Vlahović',   'Milinković-Savić', 24, 'Jugada', 'Primer tiempo'),
+(48, 'Lewandowski', 'Zieliński', 65, 'Penal',      'Segundo tiempo');
+=======
 (N'Nigeria', N'Canadá', 'Osimhen', 'Lookman', 37, 'Jugada', 'Primer tiempo'),
 (N'Nigeria', N'Canadá', 'Davies',  'David',   70, 'Jugada', 'Segundo tiempo');
+>>>>>>> origin/main
 
 -- 2) Recorro con WHILE 
 DECLARE @fila            INT = 0;
@@ -1329,6 +1617,200 @@ go
 
 USE MundialDeFutbol;
 GO
+
+-- Recorro con WHILE
+DECLARE @fila           INT = 0;
+DECLARE @totalFilas     INT;
+DECLARE @idPartido      INT;
+DECLARE @apellidoAutor  VARCHAR(50);
+DECLARE @apellidoAsist  VARCHAR(50);
+DECLARE @minuto         INT;
+DECLARE @tipo           VARCHAR(50);
+DECLARE @periodo        VARCHAR(MAX);
+DECLARE @idAutor        INT;
+DECLARE @idAsist        INT;
+DECLARE @idGolOut       INT;
+
+SELECT @totalFilas = MAX(fila) FROM @Goles;
+
+WHILE @fila < @totalFilas
+BEGIN
+    SET @fila = @fila + 1;
+
+    SELECT
+        @idPartido     = id_partido,
+        @apellidoAutor = apellido_autor,
+        @apellidoAsist = apellido_asist,
+        @minuto        = minuto,
+        @tipo          = tipo,
+        @periodo       = periodo
+    FROM @Goles WHERE fila = @fila;
+
+    -- Resuelvo autor (debe pertenecer al partido)
+    SELECT @idAutor = j.id_jugador
+    FROM Mundial.Jugador j
+    INNER JOIN Mundial.ListaConvocados lc ON lc.id_lista = j.id_lista_convocados
+    INNER JOIN Mundial.Seleccion s ON s.id_seleccion = lc.id_seleccion
+    INNER JOIN Mundial.Partido p
+        ON p.id_partido = @idPartido
+       AND s.id_seleccion IN (p.id_seleccion_local, p.id_seleccion_visitante)
+    WHERE j.apellido = @apellidoAutor;
+
+    -- Resuelvo asistente (si existe)
+    IF @apellidoAsist IS NOT NULL
+    BEGIN
+        SELECT @idAsist = j.id_jugador
+        FROM Mundial.Jugador j
+        INNER JOIN Mundial.ListaConvocados lc ON lc.id_lista = j.id_lista_convocados
+        INNER JOIN Mundial.Seleccion s ON s.id_seleccion = lc.id_seleccion
+        INNER JOIN Mundial.Partido p
+            ON p.id_partido = @idPartido
+           AND s.id_seleccion IN (p.id_seleccion_local, p.id_seleccion_visitante)
+        WHERE j.apellido = @apellidoAsist;
+    END
+    ELSE
+        SET @idAsist = NULL;
+
+    IF @idAutor IS NULL
+    BEGIN
+        PRINT '  SKIP fila ' + CONVERT(VARCHAR(3), @fila) +
+              ': autor ' + @apellidoAutor + ' no pertenece al partido ' + CONVERT(VARCHAR(10), @idPartido);
+        SET @idAsist = NULL;
+        CONTINUE;
+    END
+
+    PRINT '--- Partido ' + CONVERT(VARCHAR(10), @idPartido) +
+          ' | ' + @apellidoAutor + ' (min ' + CONVERT(VARCHAR(3), @minuto) + ', ' + @tipo + ') ---';
+
+    BEGIN TRY
+        SET @idGolOut = NULL;
+        EXEC Mundial.Gol_Alta
+             @id_partido           = @idPartido,
+             @id_jugador_autor     = @idAutor,
+             @id_jugador_asistencia = @idAsist,
+             @minuto               = @minuto,
+             @tipo                 = @tipo,
+             @periodo              = @periodo,
+             @id_gol               = @idGolOut OUTPUT;
+
+        PRINT '  OK: gol id=' + CONVERT(VARCHAR(10), @idGolOut);
+    END TRY
+    BEGIN CATCH
+        PRINT '  ERROR: ' + ERROR_MESSAGE();
+    END CATCH
+
+    SET @idAsist = NULL;
+END
+GO
+
+select * from Mundial.Gol
+go
+
+/* ============================================================
+   RESULTADOS desde Mundial.Gol, usando MfSPabm.Resultado_Alta
+   ============================================================ */
+
+-- 1) Conteo de goles por partido y selección
+DECLARE @Conteo TABLE (
+    id_partido   INT,
+    id_seleccion INT,
+    goles        INT
+);
+
+INSERT INTO @Conteo (id_partido, id_seleccion, goles)
+SELECT
+    g.id_partido,
+    lc.id_seleccion,
+    COUNT(*) AS goles
+FROM Mundial.Gol g
+INNER JOIN Mundial.Jugador j          ON j.id_jugador = g.id_jugador_autor
+INNER JOIN Mundial.ListaConvocados lc ON lc.id_lista = j.id_lista_convocados
+GROUP BY g.id_partido, lc.id_seleccion;
+
+-- 2) Recorro partidos con goles y sin resultado cargado
+DECLARE @idPartido       INT = 0;
+DECLARE @idLocal         INT;
+DECLARE @idVisitante     INT;
+DECLARE @idPaisLocal     INT;
+DECLARE @idPaisVisitante INT;
+DECLARE @golesLocal      INT;
+DECLARE @golesVisitante  INT;
+DECLARE @empate          BIT;
+DECLARE @idPaisGanador   INT;
+DECLARE @idPaisPerdedor  INT;
+DECLARE @idResultadoOut  INT;
+
+WHILE 1 = 1
+BEGIN
+    SELECT TOP 1
+        @idPartido   = p.id_partido,
+        @idLocal     = p.id_seleccion_local,
+        @idVisitante = p.id_seleccion_visitante
+    FROM Mundial.Partido p
+    WHERE p.id_partido > @idPartido
+      AND EXISTS (SELECT 1 FROM Mundial.Gol g WHERE g.id_partido = p.id_partido)
+      AND NOT EXISTS (SELECT 1 FROM Mundial.Resultado r WHERE r.id_partido = p.id_partido)
+    ORDER BY p.id_partido;
+
+    IF @@ROWCOUNT = 0 BREAK;
+
+    -- País de cada selección
+    SELECT @idPaisLocal     = id_pais FROM Mundial.Seleccion WHERE id_seleccion = @idLocal;
+    SELECT @idPaisVisitante = id_pais FROM Mundial.Seleccion WHERE id_seleccion = @idVisitante;
+
+    -- Goles de cada selección
+    SELECT @golesLocal     = ISNULL(SUM(goles), 0) FROM @Conteo WHERE id_partido = @idPartido AND id_seleccion = @idLocal;
+    SELECT @golesVisitante = ISNULL(SUM(goles), 0) FROM @Conteo WHERE id_partido = @idPartido AND id_seleccion = @idVisitante;
+
+    -- Determinar empate / ganador / perdedor
+    IF @golesLocal = @golesVisitante
+    BEGIN
+        SET @empate         = 1;
+        SET @idPaisGanador  = NULL;
+        SET @idPaisPerdedor = NULL;
+    END
+    ELSE IF @golesLocal > @golesVisitante
+    BEGIN
+        SET @empate         = 0;
+        SET @idPaisGanador  = @idPaisLocal;
+        SET @idPaisPerdedor = @idPaisVisitante;
+    END
+    ELSE
+    BEGIN
+        SET @empate         = 0;
+        SET @idPaisGanador  = @idPaisVisitante;
+        SET @idPaisPerdedor = @idPaisLocal;
+    END
+
+    PRINT '--- Partido ' + CONVERT(VARCHAR(10), @idPartido) +
+          ' | ' + CONVERT(VARCHAR(3), @golesLocal) + '-' + CONVERT(VARCHAR(3), @golesVisitante) +
+          CASE WHEN @empate = 1 THEN ' | Empate'
+               ELSE ' | Ganador pais id=' + CONVERT(VARCHAR(10), @idPaisGanador)
+          END + ' ---';
+
+    BEGIN TRY
+        SET @idResultadoOut = NULL;
+
+        EXEC MfSPabm.Resultado_Alta
+             @id_partido       = @idPartido,
+             @empate           = @empate,
+             @id_pais_ganador  = @idPaisGanador,
+             @id_pais_perdedor = @idPaisPerdedor,
+             @id_resultado     = @idResultadoOut OUTPUT;
+
+        PRINT '  OK: resultado id=' + CONVERT(VARCHAR(10), @idResultadoOut);
+    END TRY
+    BEGIN CATCH
+        PRINT '  ERROR: ' + ERROR_MESSAGE();
+    END CATCH
+END
+GO
+
+select * from Mundial.Resultado
+go
+
+select * from Mundial.Pais
+go
 
 /* 
 ============================================================
@@ -1488,6 +1970,12 @@ GO
 select * from Mundial.Formacion
 go
 
+delete Mundial.Formacion
+go
+
+DBCC CHECKIDENT ('Mundial.Formacion', RESEED, 0);
+GO
+
 USE MundialDeFutbol;
 GO
 
@@ -1591,10 +2079,10 @@ INSERT INTO @Alineaciones (nombrePais, apellido, posicion) VALUES
 ('México',       'Lozano',      'Extremo derecho'),
 ('México',       'Giménez',     'Delantero centro'),
 ('México',       'Álvarez',     'Mediocampista defensivo'),
-('Japón',        'Gonda',       'Arquero'),
-('Japón',        'Kubo',        'Mediocampista ofensivo'),
-('Japón',        'Mitoma',      'Extremo izquierdo'),
-('Japón',        'Endo',        'Mediocampista defensivo'),
+('Japon',        'Gonda',       'Arquero'),
+('Japon',        'Kubo',        'Mediocampista ofensivo'),
+('Japon',        'Mitoma',      'Extremo izquierdo'),
+('Japon',        'Endo',        'Mediocampista defensivo'),
 
 -- GRUPO B
 ('Brasil',       'Becker',      'Arquero'),
@@ -1605,10 +2093,10 @@ INSERT INTO @Alineaciones (nombrePais, apellido, posicion) VALUES
 ('España',       'González',    'Mediocampista central'),
 ('España',       'Morata',      'Delantero centro'),
 ('España',       'Hernández',   'Mediocampista defensivo'),
-('Estados Unidos','Turner',     'Arquero'),
-('Estados Unidos','Pulisic',    'Extremo izquierdo'),
-('Estados Unidos','McKennie',   'Mediocampista central'),
-('Estados Unidos','Adams',      'Mediocampista defensivo'),
+('USA','Turner',     'Arquero'),
+('USA','Pulisic',    'Extremo izquierdo'),
+('USA','McKennie',   'Mediocampista central'),
+('USA','Adams',      'Mediocampista defensivo'),
 ('Marruecos',    'Bounou',      'Arquero'),
 ('Marruecos',    'Ziyech',      'Extremo derecho'),
 ('Marruecos',    'Hakimi',      'Lateral derecho'),
@@ -1677,20 +2165,20 @@ INSERT INTO @Alineaciones (nombrePais, apellido, posicion) VALUES
 ('Paraguay',     'Almirón',     'Extremo derecho'),
 ('Paraguay',     'Sosa',        'Mediocampista central'),
 ('Paraguay',     'Gómez',       'Defensor central'),
-('Camerún',      'Onana',       'Arquero'),
-('Camerún',      'Aboubakar',   'Delantero centro'),
-('Camerún',      'Toko Ekambi', 'Extremo izquierdo'),
-('Camerún',      'Zambo Anguissa','Mediocampista defensivo'),
+('Costa de Marfil',      'Onana',       'Arquero'),
+('Costa de Marfil',      'Aboubakar',   'Delantero centro'),
+('Costa de Marfil',      'Toko Ekambi', 'Extremo izquierdo'),
+('Costa de Marfil',      'Zambo Anguissa','Mediocampista defensivo'),
 ('Australia',    'Ryan',        'Arquero'),
 ('Australia',    'Irvine',      'Mediocampista central'),
 ('Australia',    'Duke',        'Delantero centro'),
 ('Australia',    'Souttar',     'Defensor central'),
 
 -- GRUPO G
-('Países Bajos', 'Verbruggen',  'Arquero'),
-('Países Bajos', 'van Dijk',    'Defensor central'),
-('Países Bajos', 'de Jong',     'Mediocampista central'),
-('Países Bajos', 'Gakpo',       'Extremo izquierdo'),
+('Paises Bajos', 'Verbruggen',  'Arquero'),
+('Paises Bajos', 'van Dijk',    'Defensor central'),
+('Paises Bajos', 'de Jong',     'Mediocampista central'),
+('Paises Bajos', 'Gakpo',       'Extremo izquierdo'),
 ('Bélgica',      'Casteels',    'Arquero'),
 ('Bélgica',      'De Bruyne',   'Mediocampista ofensivo'),
 ('Bélgica',      'Lukaku',      'Delantero centro'),
@@ -1699,10 +2187,10 @@ INSERT INTO @Alineaciones (nombrePais, apellido, posicion) VALUES
 ('Croacia',      'Modrić',      'Mediocampista central'),
 ('Croacia',      'Kovačić',     'Mediocampista central'),
 ('Croacia',      'Gvardiol',    'Defensor central'),
-('Dinamarca',    'Schmeichel',  'Arquero'),
-('Dinamarca',    'Eriksen',     'Mediocampista ofensivo'),
-('Dinamarca',    'Højlund',     'Delantero centro'),
-('Dinamarca',    'Højbjerg',    'Mediocampista defensivo'),
+('Noruega',    'Schmeichel',  'Arquero'),
+('Noruega',    'Eriksen',     'Mediocampista ofensivo'),
+('Noruega',    'Højlund',     'Delantero centro'),
+('Noruega',    'Højbjerg',    'Mediocampista defensivo'),
 
 -- GRUPO H
 ('Suiza',        'Sommer',      'Arquero'),
@@ -1827,6 +2315,8 @@ GO
 
 select * from Mundial.Jugador_Formacion
 go
+DBCC CHECKIDENT ('Mundial.Jugador_Formacion', RESEED, 0);
+GO
 
 USE MundialDeFutbol;
 GO
@@ -1997,6 +2487,9 @@ BEGIN
     END CATCH
 END
 GO
+
+select * from Mundial.Tarjeta
+go
 
 USE MundialDeFutbol;
 GO
