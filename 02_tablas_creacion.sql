@@ -151,8 +151,8 @@ go
 CREATE TABLE Mundial.Sede
 (
     id_sede INT IDENTITY(1,1) PRIMARY KEY,
-    nombre_estadio VARCHAR(100) NOT NULL,
-    ciudad VARCHAR(100) NOT NULL,
+    nombre_estadio NVARCHAR(100) NOT NULL,
+    ciudad NVARCHAR(100) NOT NULL,
     id_pais INT NOT NULL,
     capacidad INT NOT NULL,
     huso_horario VARCHAR(10) NOT NULL,
@@ -175,12 +175,14 @@ GO
 CREATE TABLE Mundial.Arbitro
 (
     id_arbitro INT IDENTITY(1,1) PRIMARY KEY,
-    nombre VARCHAR(50) NOT NULL,
-    apellido VARCHAR(50) NOT NULL,
-    fecha_nacimiento DATE NOT NULL,
+    -- NVARCHAR para conservar caracteres como č/ž de fuentes externas.
+    nombre NVARCHAR(50) NOT NULL,
+    apellido NVARCHAR(50) NOT NULL,
+    -- Opcionales: el scraping de oficiales no trae fecha de nacimiento ni idioma.
+    fecha_nacimiento DATE NULL,
     id_pais INT NOT NULL,
     id_confederacion INT NOT NULL,
-    id_idioma INT NOT NULL,
+    id_idioma INT NULL,
     categoria VARCHAR(20) NOT NULL,
     habilitado BIT NOT NULL DEFAULT (1),
     CONSTRAINT UQ_Arbitro_datos UNIQUE (nombre, apellido, fecha_nacimiento, id_pais),

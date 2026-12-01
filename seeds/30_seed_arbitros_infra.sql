@@ -89,14 +89,26 @@ INSERT INTO @idiomas (pais, idioma) VALUES
     (N'Francia', N'Francés'), (N'Alemania', N'Alemán'), (N'Polonia', N'Polaco'),
     (N'Portugal', N'Portugués'), (N'Eslovenia', N'Esloveno'), (N'Japón', N'Japonés'), (N'Marruecos', N'Árabe');
 
--- La tabla admite un idioma por árbitro. Uso el de su país o inglés si no está en la lista.
-INSERT INTO Mundial.Idioma (id_arbitro, idioma)
-SELECT a.id_arbitro, COALESCE(i.idioma, N'Inglés')
+-- Idioma es un catálogo; cada árbitro apunta a su idioma mediante id_idioma.
+INSERT INTO Mundial.Idioma (idioma)
+SELECT DISTINCT COALESCE(i.idioma, N'Inglés')
 FROM Mundial.Arbitro AS a
 JOIN Mundial.Pais AS p ON p.id_pais = a.id_pais
 LEFT JOIN @idiomas AS i ON i.pais = p.nombre
-WHERE NOT EXISTS (SELECT 1 FROM Mundial.Idioma AS x WHERE x.id_arbitro = a.id_arbitro);
-PRINT N'Idiomas cargados: ' + CONVERT(VARCHAR(10), @@ROWCOUNT);
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM Mundial.Idioma AS x
+    WHERE x.idioma = COALESCE(i.idioma, N'Inglés')
+);
+
+UPDATE a
+SET id_idioma = l.id_idioma
+FROM Mundial.Arbitro AS a
+JOIN Mundial.Pais AS p ON p.id_pais = a.id_pais
+LEFT JOIN @idiomas AS i ON i.pais = p.nombre
+JOIN Mundial.Idioma AS l ON l.idioma = COALESCE(i.idioma, N'Inglés')
+WHERE a.id_idioma IS NULL;
+PRINT N'Idiomas asignados: ' + CONVERT(VARCHAR(10), @@ROWCOUNT);
 
 IF OBJECT_ID(N'Mundial.Partido', N'U') IS NOT NULL
 BEGIN

@@ -1,0 +1,16 @@
+{
+  "name": "grupo8-comision2900",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TP Bases de Datos Aplicadas - Grupo 8 (Comision 2900)",
+  "workspaces": [
+    "app-abm-jugador",
+    "scripts/*"
+  ],
+  "scripts": {
+    "start:abm": "npm run start --workspace app-abm-jugador",
+    "dev:abm": "npm run dev --workspace app-abm-jugador",
+    "etl:clima": "npm run start --workspace etl-clima-partidos",
+    "scrape:oficiales": "npm run start --workspace scraping-oficiales-mundial"
+  }
+}

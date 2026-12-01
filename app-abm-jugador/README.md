@@ -10,10 +10,12 @@ App simple Node.js + Express para gestionar ABM de `Mundial.Jugador`.
 ## Ejecutar
 
 ```bash
-cd Grupo8-Comision2900/app-abm-jugador
+# desde la raíz del repo (instala las dependencias de todos los proyectos)
 npm install
-npm start
+npm run start:abm
 ```
+
+También se puede ejecutar directo con `node app-abm-jugador/server.js`.
 
 Abrir: <http://localhost:3001>
 

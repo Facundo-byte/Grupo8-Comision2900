@@ -10,6 +10,8 @@
 Use MundialDeFutbol
 go
 
+IF SCHEMA_ID(N'MfReportes') IS NULL EXEC(N'CREATE SCHEMA MfReportes');
+GO
 
 CREATE OR ALTER PROCEDURE MfReportes.usp_Selecciones_Plantillas_XML
     @id_seleccion INT = NULL   -- NULL = todas

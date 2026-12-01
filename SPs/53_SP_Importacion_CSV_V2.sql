@@ -366,22 +366,4 @@ BEGIN
     SELECT referencia, detalle FROM Mundial.ImportacionCSV_V2
     WHERE ejecucion = @ejecucion AND estado = 'RECHAZADO' ORDER BY id_log;
 END;
-GO
-
--- Para probarlo:
-
-
-/*
-USE MundialDeFutbol;
-GO
-
-EXEC Mundial.sp_ImportarSedesCSV_V2
-    @RutaArchivo = N'C:\Users\tdals\Documents\BDDA\TP2\Querys\Grupo8-Comision2900\datasets\sedes_mundial_2026.csv';
-
-EXEC Mundial.sp_ImportarPartidosCSV_V2
-    @RutaArchivo = N'E:\Desktop\Cosas\Tareas_UNLAM\Bases de Datos aplicadas\TP 2026\Grupo8-Comision2900\datasets\partidos_mundial_2026.csv';
-
-
-select * from Mundial.Sede
-go
-*/
+Go

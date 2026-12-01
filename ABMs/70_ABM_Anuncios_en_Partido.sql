@@ -52,6 +52,32 @@ BEGIN
         RETURN;
     END
 
+	DECLARE @moneda_destino VARCHAR(3);
+	DECLARE @tipo_cambio DECIMAL(19,10);
+
+	SELECT @moneda_destino = f.moneda
+	FROM Mundial.Franja_publicitaria AS f
+	WHERE f.id_franja = @id_franja;
+
+	IF @importe_aplicado IS NOT NULL
+	   AND @moneda_aplicada <> @moneda_destino
+	BEGIN
+		EXEC Mundial.CambiarMoneda
+			@moneda_origen = @moneda_aplicada,
+			@moneda_destino = @moneda_destino,
+			@tipo_cambio = @tipo_cambio OUTPUT;
+
+		SET @importe_aplicado = TRY_CONVERT(
+			DECIMAL(18,2),
+			ROUND(@importe_aplicado * @tipo_cambio, 2)
+		);
+
+		IF @importe_aplicado IS NULL
+			THROW 51222, N'El importe convertido supera el rango admitido.', 1;
+
+		SET @moneda_aplicada = @moneda_destino;
+	END;
+
     -- Si no se informa un precio pactado, se guarda una copia de la tarifa de la franja.
     INSERT INTO Mundial.Anuncios_en_Partido
         (id_partido, id_espacio, id_franja, id_pieza_publicitaria, id_sede, importe_aplicado, moneda_aplicada)
@@ -104,6 +130,32 @@ BEGIN
         PRINT @error;
         RETURN;
     END
+
+	DECLARE @moneda_destino VARCHAR(3);
+	DECLARE @tipo_cambio DECIMAL(19,10);
+
+	SELECT @moneda_destino = f.moneda
+	FROM Mundial.Franja_publicitaria AS f
+	WHERE f.id_franja = @id_franja;
+
+	IF @importe_aplicado IS NOT NULL
+	   AND @moneda_aplicada <> @moneda_destino
+	BEGIN
+		EXEC Mundial.CambiarMoneda
+			@moneda_origen = @moneda_aplicada,
+			@moneda_destino = @moneda_destino,
+			@tipo_cambio = @tipo_cambio OUTPUT;
+
+		SET @importe_aplicado = TRY_CONVERT(
+			DECIMAL(18,2),
+			ROUND(@importe_aplicado * @tipo_cambio, 2)
+		);
+
+		IF @importe_aplicado IS NULL
+			THROW 51222, N'El importe convertido supera el rango admitido.', 1;
+
+		SET @moneda_aplicada = @moneda_destino;
+	END;
 
     UPDATE Mundial.Anuncios_en_Partido
     SET id_pieza_publicitaria = @id_pieza_publicitaria,

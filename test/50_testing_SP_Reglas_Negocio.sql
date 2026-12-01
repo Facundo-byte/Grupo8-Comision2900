@@ -101,7 +101,7 @@ BEGIN
     PRINT 'N7 Historial de jugador inexistente. Esperado: "Jugador inexistente."';
     EXEC Mundial.usp_Historial_Titularidad_Jugador -1;
 
-    EXEC Mundial.usp_Formacion_Baja @idf;
+    EXEC MfSPabm.usp_Formacion_Baja @idf;
 END
 
 GO
@@ -149,18 +149,23 @@ BEGIN
     DELETE FROM @lote;
     INSERT INTO @lote VALUES ('Raul','TestLoteDT1','DT'), ('Ana','TestLoteA','AYUDANTE'), ('Luis','TestLoteB','PREPARADOR_FISICO');
     EXEC Mundial.usp_Registrar_Cuerpo_Tecnico_Seleccion @selCT, @lote;
-    SELECT * FROM Mundial.Cuerpo_tecnico WHERE id_seleccion = @selCT; -- Esperado: 3 filas
+    SELECT t.*
+    FROM Mundial.Cuerpo_tecnico ct
+    JOIN Mundial.Tecnico t ON t.id_cuerpo_tecnico = ct.id_cuerpo_tecnico
+    WHERE ct.id_seleccion = @selCT; -- Esperado: 3 filas
 
     PRINT 'N14 Repetir el mismo lote. Esperado: "Hay personas que ya estan en el cuerpo tecnico." y el DT duplicado';
     EXEC Mundial.usp_Registrar_Cuerpo_Tecnico_Seleccion @selCT, @lote;
-    SELECT COUNT(*) AS integrantes FROM Mundial.Cuerpo_tecnico WHERE id_seleccion = @selCT; -- Esperado: 3
+    SELECT COUNT(*) AS integrantes
+    FROM Mundial.Cuerpo_tecnico ct
+    JOIN Mundial.Tecnico t ON t.id_cuerpo_tecnico = ct.id_cuerpo_tecnico
+    WHERE ct.id_seleccion = @selCT; -- Esperado: 3
 
-    SET @x = (SELECT MIN(id_cuerpo_tecnico) FROM Mundial.Cuerpo_tecnico WHERE id_seleccion = @selCT AND id_cuerpo_tecnico > 0);
-    WHILE @x IS NOT NULL
-    BEGIN
-        EXEC Mundial.usp_Cuerpo_tecnico_Baja @x;
-        SET @x = (SELECT MIN(id_cuerpo_tecnico) FROM Mundial.Cuerpo_tecnico WHERE id_seleccion = @selCT AND id_cuerpo_tecnico > @x);
-    END
+    DELETE t
+    FROM Mundial.Tecnico t
+    JOIN Mundial.Cuerpo_tecnico ct ON ct.id_cuerpo_tecnico = t.id_cuerpo_tecnico
+    WHERE ct.id_seleccion = @selCT;
+    DELETE FROM Mundial.Cuerpo_tecnico WHERE id_seleccion = @selCT;
 END
 
 GO

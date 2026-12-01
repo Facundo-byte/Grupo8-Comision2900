@@ -29,13 +29,10 @@ BEGIN
         @id_seleccion_visitante = @sel2,
         @fecha_hora_local = '2026-07-19 16:00:00',
         @fecha_hora_utc = '2026-07-19 20:00:00',
-        @goles_local = 2,
-        @goles_visitante = 1,
-        @asistencia = 75000,
         @fase = 'final',
         @id_partido = @idPart OUTPUT;
 
-    SELECT prueba = 'PA1 Alta valida', id_partido = @idPart, fase, goles_local, goles_visitante FROM Mundial.Partido WHERE id_partido = @idPart;
+    SELECT prueba = 'PA1 Alta valida', id_partido = @idPart, fase FROM Mundial.Partido WHERE id_partido = @idPart;
 
     -- Caso 2: Misma seleccion local y visitante (debe fallar)
     BEGIN TRY
@@ -58,11 +55,8 @@ BEGIN
         @id_seleccion_visitante = @sel2,
         @fecha_hora_local = '2026-07-19 16:00:00',
         @fecha_hora_utc = '2026-07-19 20:00:00',
-        @goles_local = 3,
-        @goles_visitante = 3,
-        @asistencia = 80000,
         @fase = 'final';
-    SELECT prueba = 'PA3 Modificacion valida', id_partido, goles_local, goles_visitante, asistencia FROM Mundial.Partido WHERE id_partido = @idPart;
+    SELECT prueba = 'PA3 Modificacion valida', id_partido, fase FROM Mundial.Partido WHERE id_partido = @idPart;
 
     -- Caso 4: Baja valida
     EXEC Mundial.Partido_Baja @id_partido = @idPart;

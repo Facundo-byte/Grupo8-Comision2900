@@ -196,10 +196,11 @@ BEGIN
         SET @errores += N'habilitado es obligatorio (1 = habilitado, 0 = inhabilitado). ';
     ELSE IF @habilitado = 0
         AND EXISTS (
-            SELECT 1 FROM Mundial.Terna_Arbitral
-            WHERE estado = N'Activa'
-              AND @id_arbitro IN (id_arbitro_principal, id_asistente_1, id_asistente_2,
-                                  id_cuarto_arbitro, id_arbitro_var)
+            SELECT 1
+            FROM Mundial.Arbitro_Terna AS at
+            JOIN Mundial.Terna_Arbitral AS t ON t.id_terna = at.id_terna
+            WHERE t.estado = N'Activa'
+              AND at.id_arbitro = @id_arbitro
         )
         SET @errores += N'No se puede inhabilitar al árbitro: tiene ternas activas asignadas. ';
 
@@ -252,9 +253,10 @@ BEGIN
     ELSE IF NOT EXISTS (SELECT 1 FROM Mundial.Arbitro WHERE id_arbitro = @id_arbitro)
         SET @errores += N'id_arbitro no existe en Mundial.Arbitro. ';
     ELSE IF EXISTS (
-        SELECT 1 FROM Mundial.Terna_Arbitral
-        WHERE @id_arbitro IN (id_arbitro_principal, id_asistente_1, id_asistente_2,
-                              id_cuarto_arbitro, id_arbitro_var)
+        SELECT 1
+        FROM Mundial.Arbitro_Terna AS at
+        JOIN Mundial.Terna_Arbitral AS t ON t.id_terna = at.id_terna
+        WHERE at.id_arbitro = @id_arbitro
     )
         SET @errores += N'No se puede dar de baja: el árbitro tiene ternas asignadas. ';
 

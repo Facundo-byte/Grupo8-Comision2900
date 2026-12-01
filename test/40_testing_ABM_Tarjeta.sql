@@ -13,8 +13,25 @@ SET NOCOUNT ON;
 
 PRINT '=== TESTING ABM TARJETA ===';
 
-DECLARE @idPart INT = (SELECT TOP 1 id_partido FROM Mundial.Partido ORDER BY id_partido);
-DECLARE @idJug INT = (SELECT TOP 1 id_jugador FROM Mundial.Jugador ORDER BY id_jugador);
+DECLARE @idPart INT = (
+    SELECT TOP 1 p.id_partido
+    FROM Mundial.Partido p
+    WHERE EXISTS (
+        SELECT 1
+        FROM Mundial.Jugador j
+        JOIN Mundial.ListaConvocados lc ON lc.id_lista = j.id_lista_convocados
+        WHERE lc.id_seleccion IN (p.id_seleccion_local, p.id_seleccion_visitante)
+    )
+    ORDER BY p.id_partido
+);
+DECLARE @idJug INT = (
+    SELECT TOP 1 j.id_jugador
+    FROM Mundial.Jugador j
+    JOIN Mundial.ListaConvocados lc ON lc.id_lista = j.id_lista_convocados
+    JOIN Mundial.Partido p ON p.id_partido = @idPart
+    WHERE lc.id_seleccion IN (p.id_seleccion_local, p.id_seleccion_visitante)
+    ORDER BY j.id_jugador
+);
 DECLARE @idTar INT;
 
 IF @idPart IS NULL OR @idJug IS NULL
@@ -22,7 +39,7 @@ IF @idPart IS NULL OR @idJug IS NULL
 ELSE
 BEGIN
     -- Caso 1: Alta valida
-    EXEC Mundial.Tarjeta_Alta
+    EXEC MfSPabm.Tarjeta_Alta
         @id_partido = @idPart,
         @id_jugador = @idJug,
         @minuto = 35,
@@ -34,7 +51,7 @@ BEGIN
 
     -- Caso 2: Color invalido (debe fallar)
     BEGIN TRY
-        EXEC Mundial.Tarjeta_Alta
+        EXEC MfSPabm.Tarjeta_Alta
             @id_partido = @idPart,
             @id_jugador = @idJug,
             @minuto = 50,
@@ -46,7 +63,7 @@ BEGIN
     END CATCH
 
     -- Caso 3: Modificacion valida
-    EXEC Mundial.Tarjeta_Modificar
+    EXEC MfSPabm.Tarjeta_Modificar
         @id_tarjeta = @idTar,
         @id_partido = @idPart,
         @id_jugador = @idJug,
@@ -56,7 +73,7 @@ BEGIN
     SELECT prueba = 'T3 Modificacion valida', id_tarjeta, minuto, motivo FROM Mundial.Tarjeta WHERE id_tarjeta = @idTar;
 
     -- Caso 4: Baja valida
-    EXEC Mundial.Tarjeta_Baja @id_tarjeta = @idTar;
+    EXEC MfSPabm.Tarjeta_Baja @id_tarjeta = @idTar;
     SELECT prueba = 'T4 Baja valida (0 filas)', filas = COUNT(*) FROM Mundial.Tarjeta WHERE id_tarjeta = @idTar;
 END
 GO
