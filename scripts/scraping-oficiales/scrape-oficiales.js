@@ -49,6 +49,84 @@ const dbConfig = {
 };
 
 /**
+ * País en inglés (Wikipedia) -> nombre usado por Mundial.Pais.
+ * Se usan los nombres ya cargados por el TP (México, Japón, Paises Bajos, ...).
+ */
+const PAISES_A_ESPANOL = {
+  Algeria: "Argelia",
+  Angola: "Angola",
+  Argentina: "Argentina",
+  Australia: "Australia",
+  Belgium: "Bélgica",
+  Brazil: "Brasil",
+  Cameroon: "Camerún",
+  Canada: "Canadá",
+  Chile: "Chile",
+  China: "China",
+  Colombia: "Colombia",
+  "Costa Rica": "Costa Rica",
+  Croatia: "Croacia",
+  Egypt: "Egipto",
+  "El Salvador": "El Salvador",
+  England: "Inglaterra",
+  France: "Francia",
+  Gabon: "Gabón",
+  Germany: "Alemania",
+  Honduras: "Honduras",
+  Italy: "Italia",
+  Jamaica: "Jamaica",
+  Japan: "Japón",
+  Jordan: "Jordania",
+  Mauritania: "Mauritania",
+  Mexico: "México",
+  Morocco: "Marruecos",
+  Netherlands: "Paises Bajos",
+  "New Zealand": "Nueva Zelanda",
+  Nicaragua: "Nicaragua",
+  Norway: "Noruega",
+  Paraguay: "Paraguay",
+  Peru: "Perú",
+  Poland: "Polonia",
+  Portugal: "Portugal",
+  Qatar: "Qatar",
+  Romania: "Rumania",
+  "Saudi Arabia": "Arabia Saudita",
+  Slovenia: "Eslovenia",
+  "South Africa": "Sudáfrica",
+  Spain: "España",
+  Sweden: "Suecia",
+  Switzerland: "Suiza",
+  "Trinidad and Tobago": "Trinidad y Tobago",
+  "United Arab Emirates": "Emiratos Árabes Unidos",
+  "United States": "Estados Unidos",
+  Uruguay: "Uruguay",
+  Uzbekistan: "Uzbekistán",
+  Venezuela: "Venezuela",
+};
+
+/**
+ * Nombres del scraping que no coinciden literalmente con los del modelo.
+ * Ejemplo: el modelo tiene "César Ramos" y Wikipedia "César Arturo Ramos".
+ */
+const ALIAS_ARBITROS = {
+  "cesar arturo ramos": "cesar ramos",
+};
+
+/**
+ * @description Quita tildes y signos para comparar nombres del scraping con
+ * los del modelo (Vinčić / Vincic, Clément / Clement, etc.).
+ */
+function normalizarNombre(texto) {
+  return String(texto || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9 ]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
  * @description Descarga el HTML renderizado del artículo desde la API de MediaWiki.
  * @returns {string} HTML del contenido del artículo
  */
@@ -289,29 +367,195 @@ function armarPartidos(comoArbitro, comoCuarto) {
 }
 
 /**
- * @description Inserta o actualiza los registros en Mundial.Oficial_Mundial.
- * @returns {{insertados: number, actualizados: number}}
+ * @description Lee del modelo los IDs con los que se va a vincular el scraping.
+ */
+async function cargarReferencias(pool) {
+  const [paises, confederaciones, arbitros] = await Promise.all([
+    pool.request().query("SELECT id_pais, nombre FROM Mundial.Pais"),
+    pool
+      .request()
+      .query("SELECT id_confederacion, sigla FROM Mundial.Confederacion"),
+    pool
+      .request()
+      .query("SELECT id_arbitro, nombre, apellido FROM Mundial.Arbitro"),
+  ]);
+
+  return {
+    paises: new Map(paises.recordset.map((p) => [p.nombre, p.id_pais])),
+    paisesNorm: new Map(
+      paises.recordset.map((p) => [normalizarNombre(p.nombre), p.id_pais]),
+    ),
+    confederaciones: new Map(
+      confederaciones.recordset.map((c) => [c.sigla, c.id_confederacion]),
+    ),
+    // Clave: "nombre apellido" sin tildes, en minúsculas.
+    arbitros: new Map(
+      arbitros.recordset.map((a) => [
+        normalizarNombre(`${a.nombre} ${a.apellido}`),
+        a.id_arbitro,
+      ]),
+    ),
+  };
+}
+
+/**
+ * @description Devuelve el id_pais del país del scraping. Si no existe en el
+ * modelo lo da de alta con el SP MfSPabm.altaPais (sin inventar huso ni PBI).
+ */
+async function obtenerIdPais(transaction, refs, paisIngles, paisesCreados) {
+  const nombreModelo = PAISES_A_ESPANOL[paisIngles] || paisIngles;
+  const claveNorm = normalizarNombre(nombreModelo);
+
+  if (refs.paises.has(nombreModelo)) return refs.paises.get(nombreModelo);
+  if (refs.paisesNorm.has(claveNorm)) {
+    const id = refs.paisesNorm.get(claveNorm);
+    refs.paises.set(nombreModelo, id);
+    return id;
+  }
+
+  await new sql.Request(transaction)
+    .input("nombrePais", sql.NVarChar(60), nombreModelo)
+    .execute("MfSPabm.altaPais");
+
+  const resultado = await new sql.Request(transaction)
+    .input("nombre", sql.NVarChar(60), nombreModelo)
+    .query("SELECT id_pais FROM Mundial.Pais WHERE nombre = @nombre");
+
+  const id = resultado.recordset[0]?.id_pais ?? null;
+  if (id !== null) {
+    refs.paises.set(nombreModelo, id);
+    refs.paisesNorm.set(claveNorm, id);
+    paisesCreados.push(nombreModelo);
+  }
+
+  return id;
+}
+
+/**
+ * @description Separa "Nombre Apellido" en las dos columnas del modelo.
+ * Todas las personas del artículo tienen al menos dos palabras.
+ */
+function dividirNombre(nombreCompleto) {
+  const partes = nombreCompleto.trim().split(/\s+/);
+  if (partes.length === 1) return { nombre: partes[0], apellido: partes[0] };
+
+  return {
+    nombre: partes[0],
+    apellido: partes.slice(1).join(" "),
+  };
+}
+
+/**
+ * @description Busca el oficial en Mundial.Arbitro por nombre normalizado y,
+ * si no existe, lo da de alta con los datos que sí trae la fuente.
+ * fecha_nacimiento e id_idioma quedan en NULL: no se inventan datos.
+ * @returns {number} id_arbitro
+ */
+async function obtenerOCrearArbitro(
+  transaction,
+  refs,
+  registro,
+  idPais,
+  idConfederacion,
+  arbitrosCreados,
+) {
+  const nombreNorm = normalizarNombre(registro.nombre);
+  const clave = ALIAS_ARBITROS[nombreNorm] || nombreNorm;
+
+  if (refs.arbitros.has(clave)) return refs.arbitros.get(clave);
+
+  const { nombre, apellido } = dividirNombre(registro.nombre);
+  const resultado = await new sql.Request(transaction)
+    .input("nombre", sql.NVarChar(50), nombre)
+    .input("apellido", sql.NVarChar(50), apellido)
+    .input("id_pais", sql.Int, idPais)
+    .input("id_confederacion", sql.Int, idConfederacion)
+    .query(`
+      INSERT INTO Mundial.Arbitro (
+        nombre, apellido, fecha_nacimiento,
+        id_pais, id_confederacion, id_idioma, categoria, habilitado
+      )
+      OUTPUT INSERTED.id_arbitro
+      VALUES (
+        @nombre, @apellido, NULL,
+        @id_pais, @id_confederacion, NULL, 'FIFA', 1
+      );
+    `);
+
+  const idArbitro = resultado.recordset[0].id_arbitro;
+  refs.arbitros.set(clave, idArbitro);
+  arbitrosCreados.push({ nombre: registro.nombre, id_arbitro: idArbitro });
+
+  return idArbitro;
+}
+
+/**
+ * @description Inserta o actualiza los registros en Mundial.Oficial_Mundial,
+ * cargando también las FK al modelo (país, confederación y árbitro).
+ * @returns {{insertados: number, actualizados: number, paisesCreados: string[], vinculados: object}}
  */
 async function guardarOficiales(pool, registros) {
-  const resumen = { insertados: 0, actualizados: 0 };
+  const resumen = {
+    insertados: 0,
+    actualizados: 0,
+    paisesCreados: [],
+    arbitrosCreados: [],
+    vinculados: { pais: 0, confederacion: 0, arbitro: 0 },
+  };
+  const refs = await cargarReferencias(pool);
   const transaction = new sql.Transaction(pool);
 
   await transaction.begin();
 
   try {
+    const datos = [];
+
     for (const registro of registros) {
+      const idPais =
+        registro.pais === "Sin dato"
+          ? null
+          : await obtenerIdPais(
+              transaction,
+              refs,
+              registro.pais,
+              resumen.paisesCreados,
+            );
+
+      const idConfederacion =
+        refs.confederaciones.get(registro.confederacion) || null;
+      const idArbitro = await obtenerOCrearArbitro(
+        transaction,
+        refs,
+        registro,
+        idPais,
+        idConfederacion,
+        resumen.arbitrosCreados,
+      );
+
+      datos.push({
+        ...registro,
+        idPais,
+        idConfederacion,
+        idArbitro,
+      });
+    }
+
+    for (const dato of datos) {
       const result = await new sql.Request(transaction)
         .input("anio_mundial", sql.Int, ANIO_MUNDIAL)
-        .input("nombre", sql.NVarChar(120), registro.nombre)
-        .input("pais", sql.NVarChar(60), registro.pais)
-        .input("confederacion", sql.NVarChar(10), registro.confederacion)
-        .input("rol", sql.NVarChar(30), registro.rol)
+        .input("nombre", sql.NVarChar(120), dato.nombre)
+        .input("pais", sql.NVarChar(60), dato.pais)
+        .input("confederacion", sql.NVarChar(10), dato.confederacion)
+        .input("rol", sql.NVarChar(30), dato.rol)
         .input(
           "partidos_asignados",
           sql.NVarChar(sql.MAX),
-          registro.partidos_asignados,
+          dato.partidos_asignados,
         )
         .input("fuente_url", sql.NVarChar(300), URL_FUENTE)
+        .input("id_pais", sql.Int, dato.idPais)
+        .input("id_confederacion", sql.Int, dato.idConfederacion)
+        .input("id_arbitro", sql.Int, dato.idArbitro)
         .query(`
           IF EXISTS (
             SELECT 1
@@ -327,6 +571,9 @@ async function guardarOficiales(pool, registros) {
               confederacion = @confederacion,
               partidos_asignados = @partidos_asignados,
               fuente_url = @fuente_url,
+              id_pais = @id_pais,
+              id_confederacion = @id_confederacion,
+              id_arbitro = @id_arbitro,
               fecha_scraping_utc = SYSUTCDATETIME()
             WHERE anio_mundial = @anio_mundial
               AND nombre = @nombre
@@ -339,11 +586,13 @@ async function guardarOficiales(pool, registros) {
           BEGIN
             INSERT INTO Mundial.Oficial_Mundial (
               anio_mundial, nombre, pais, confederacion, rol,
-              partidos_asignados, fuente_url, fecha_scraping_utc
+              partidos_asignados, fuente_url,
+              id_pais, id_confederacion, id_arbitro, fecha_scraping_utc
             )
             VALUES (
               @anio_mundial, @nombre, @pais, @confederacion, @rol,
-              @partidos_asignados, @fuente_url, SYSUTCDATETIME()
+              @partidos_asignados, @fuente_url,
+              @id_pais, @id_confederacion, @id_arbitro, SYSUTCDATETIME()
             );
 
             SELECT 'insertado' AS accion;
@@ -352,6 +601,10 @@ async function guardarOficiales(pool, registros) {
 
       if (result.recordset[0].accion === "insertado") resumen.insertados += 1;
       else resumen.actualizados += 1;
+
+      if (dato.idPais !== null) resumen.vinculados.pais += 1;
+      if (dato.idConfederacion !== null) resumen.vinculados.confederacion += 1;
+      if (dato.idArbitro !== null) resumen.vinculados.arbitro += 1;
     }
 
     await transaction.commit();
@@ -402,6 +655,12 @@ async function main() {
       total: registros.length,
       insertados: resumen.insertados,
       actualizados: resumen.actualizados,
+    });
+    console.log("=== Integración con el modelo ===");
+    console.log({
+      paisesCreados: resumen.paisesCreados.length,
+      arbitrosCreados: resumen.arbitrosCreados.length,
+      vinculados: resumen.vinculados,
     });
   } finally {
     if (pool) {

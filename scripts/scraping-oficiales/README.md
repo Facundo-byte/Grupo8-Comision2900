@@ -66,19 +66,35 @@ scripts/scraping-oficiales/
 ├── .gitignore
 ├── README.md
 └── sql/
-    └── create_table.sql    # tabla Mundial.Oficial_Mundial
+    └── create_table.sql   # Mundial.Oficial_Mundial + VW_Oficiales_Integrados
 ```
 
 ## Preparación
 
-1. Crear la tabla destino (idempotente):
+La tabla y la vista se crean desde el pipeline canónico. No hay scripts de
+migración sueltos: `scripts/run-all.js` ejecuta `sql/create_table.sql` justo
+después de `02_tablas_creacion.sql`.
 
 ```bash
-# desde la raíz del repo
+# desde la raíz del repo, reconstruye la BD completa
+node scripts/run-all.js
+```
+
+Ese único `create_table.sql` crea `Mundial.Oficial_Mundial` con sus FK y la
+vista `Mundial.VW_Oficiales_Integrados`. Los cambios que necesita
+`Mundial.Arbitro` (`fecha_nacimiento` e `id_idioma` opcionales, y
+`nombre`/`apellido` en `NVARCHAR` para no perder `č`/`ž`) ya están en
+`02_tablas_creacion.sql`.
+
+Si la base ya está cargada y no querés reconstruirla, alcanza con ejecutar
+directamente el mismo script (es idempotente):
+
+```bash
+cd /home/gonzacardozo/UNLaM/BBDDAplicada
 ./db/run.sh -d MundialDeFutbol Grupo8-Comision2900/scripts/scraping-oficiales/sql/create_table.sql
 ```
 
-2. Instalar dependencias (una sola vez, desde la raíz del repo):
+Instalar dependencias (una sola vez, desde la raíz del repo):
 
 ```bash
 npm install
@@ -105,10 +121,16 @@ Por rol: { 'Árbitro': 51, 'Árbitro asistente': 88, VAR: 30 }
 Por confederación: { AFC: 25, CAF: 19, CONCACAF: 28, CONMEBOL: 40, OFC: 2, UEFA: 55 }
 === Resumen ===
 { total: 169, insertados: 169, actualizados: 0 }
+=== Integración con el modelo ===
+{
+  paisesCreados: 22,
+  arbitrosCreados: 157,
+  vinculados: { pais: 169, confederacion: 169, arbitro: 169 }
+}
 ```
 
-Si se vuelve a ejecutar, no duplica: devuelve `insertados: 0` y
-`actualizados: 169`.
+Si se vuelve a ejecutar, no duplica: devuelve `insertados: 0`,
+`actualizados: 169`, `paisesCreados: 0` y `arbitrosCreados: 0`.
 
 ## Verificación
 
@@ -126,12 +148,69 @@ ORDER BY confederacion;
 SELECT TOP 10 nombre, pais, confederacion, rol, partidos_asignados
 FROM Mundial.Oficial_Mundial
 ORDER BY id_oficial;
+
+-- Integración con el modelo
+SELECT rol,
+       COUNT(*) AS total,
+       COUNT(id_pais) AS con_pais,
+       COUNT(id_confederacion) AS con_confederacion,
+       COUNT(id_arbitro) AS con_arbitro
+FROM Mundial.Oficial_Mundial
+GROUP BY rol
+ORDER BY rol;
+
+SELECT COUNT(*) AS total_arbitros,
+       SUM(CASE WHEN fecha_nacimiento IS NULL THEN 1 ELSE 0 END) AS sin_fecha
+FROM Mundial.Arbitro;
+
+SELECT origen_arbitro, COUNT(*) AS cantidad
+FROM Mundial.VW_Oficiales_Integrados
+GROUP BY origen_arbitro;
 ```
+
+Resultado actual:
+
+| Rol | Total | Con país | Con confederación | Con `id_arbitro` |
+|---|---:|---:|---:|---:|
+| Árbitro | 51 | 51 | 51 | 51 |
+| Árbitro asistente | 88 | 88 | 88 | 88 |
+| VAR | 30 | 30 | 30 | 30 |
+
+`Mundial.Arbitro` pasó de 16 a 173 filas: 12 ya existían en el modelo y 157 se
+crearon desde el scraping (`origen_arbitro = 'Scraping'` en la vista).
 
 ## Relación con el modelo del TP
 
-`Mundial.Oficial_Mundial` es una tabla complementaria. No se inserta
-directamente en `Mundial.Arbitro` porque la fuente **no** trae fecha de
-nacimiento ni idioma, que son columnas obligatorias de esa tabla. La tabla
-scrapeada permite validar/enriquecer la nómina y queda disponible para reportes
-o para una futura conciliación por nombre y país.
+El dataset scrapeado **no** queda aislado: `Mundial.Oficial_Mundial` tiene FK a:
+
+- `Mundial.Pais` (`id_pais`): el país en inglés de Wikipedia se traduce al
+  nombre usado por el modelo. Si el país no existía, se da de alta con
+  `MfSPabm.altaPais` (sin inventar huso horario ni PBI).
+- `Mundial.Confederacion` (`id_confederacion`): por sigla (AFC, CAF, etc.).
+- `Mundial.Arbitro` (`id_arbitro`): por nombre normalizado (sin tildes y en
+  minúsculas), con un alias para `César Arturo Ramos` → `César Ramos`.
+
+La vista `Mundial.VW_Oficiales_Integrados` expone los tres lados: nombre y país
+scrapeados, país y confederación del modelo, y el oficial en `Mundial.Arbitro`,
+con una columna `origen_arbitro` que distingue `Modelo` de `Scraping`.
+
+### Carga en `Mundial.Arbitro`
+
+Los 169 oficiales (51 árbitros, 88 asistentes y 30 VAR) se dan de alta en
+`Mundial.Arbitro` con:
+
+- `nombre` / `apellido`: primera palabra y resto del nombre scrapeado.
+- `id_pais` / `id_confederacion`: los resueltos arriba.
+- `categoria = 'FIFA'` y `habilitado = 1`: corresponden a una nómina mundialista.
+- `fecha_nacimiento = NULL` e `id_idioma = NULL`: la fuente no los trae y no se
+  inventan. El ABM manual (`MfSPabm.Arbitro_Alta`) sigue exigiéndolos, así que
+  se pueden completar después desde la app o desde SQL sin romper validaciones.
+
+Antes de insertar se busca por nombre normalizado para no duplicar a los 12
+árbitros del modelo que ya figuraban en la lista (`César Arturo Ramos` se
+resuelve al `César Ramos` existente). Los otros 4 del modelo —Daniele Orsato,
+Felix Brych, Victor Gomes y Matthew Conger— no aparecen en la nómina 2026.
+
+Cambio mínimo en el modelo: `02_tablas_creacion.sql` define
+`fecha_nacimiento` e `id_idioma` como `NULL` y `nombre`/`apellido` como
+`NVARCHAR(50)`. No hay scripts de migración separados.

@@ -116,11 +116,23 @@ y se carga en `Mundial.Oficial_Mundial` (árbitros, asistentes y VAR).
 Instrucciones, técnica utilizada y verificación:
 [`scripts/scraping-oficiales/README.md`](scripts/scraping-oficiales/README.md).
 
-```bash
-# 1) desde la carpeta padre (donde está db/run.sh)
-./db/run.sh -d MundialDeFutbol Grupo8-Comision2900/scripts/scraping-oficiales/sql/create_table.sql
+El scraper además **carga los oficiales en `Mundial.Arbitro`** y los vincula
+con `Mundial.Pais` y `Mundial.Confederacion`, exponiendo todo en
+`Mundial.VW_Oficiales_Integrados`. Los 169 oficiales scrapeados (árbitros,
+asistentes y VAR) quedan en `Mundial.Arbitro`: 12 ya existían en el modelo y
+157 se crearon desde la fuente. Como Wikipedia no trae fecha de nacimiento ni
+idioma, esas dos columnas son opcionales para los registros importados (`NULL`),
+mientras que el ABM manual sigue exigiéndolas.
 
-# 2) desde la raíz del repo
+La tabla `Mundial.Oficial_Mundial` y la vista se crean desde
+`node scripts/run-all.js` (pipeline canónico), al igual que el resto de las
+tablas; no hay scripts de migración sueltos.
+
+```bash
+# 1) reconstruir la BD completa (incluye la tabla y la vista del scraping)
+node scripts/run-all.js
+
+# 2) dependencias Node (una sola vez) y ejecución del scraper
 npm install
 npm run scrape:oficiales
 ```

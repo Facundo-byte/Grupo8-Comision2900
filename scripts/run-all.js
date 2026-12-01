@@ -134,6 +134,9 @@ CREATE DATABASE [${DB}];
   runFile("01_Bdd_Esquema.sql", "master");
   runFile("02_tablas_creacion.sql", DB);
 
+  // Entrega 9: tabla del scraping y vista que la integra con el modelo
+  runFile("scripts/scraping-oficiales/sql/create_table.sql", DB);
+
   // 03-23: ABMs
   for (const f of listSql("ABMs")) runFile(f, DB);
 
