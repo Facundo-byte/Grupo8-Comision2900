@@ -241,10 +241,6 @@ CREATE TABLE Mundial.Arbitro_Terna
 );
 GO
 
-<<<<<<< HEAD
-
-=======
->>>>>>> origin/main
 -- Integrante 2
 CREATE TABLE Mundial.Partido(
 	id_partido INT IDENTITY(1,1) PRIMARY KEY NOT NULL,
@@ -311,8 +307,15 @@ CREATE TABLE Mundial.Gol(
 	CONSTRAINT CK_Gol_Minuto CHECK (minuto >= 0)
 );
 
-select * from Mundial.Gol
+CREATE TABLE Mundial.Resultado(
+    id_resultado INT IDENTITY(1,1) PRIMARY KEY,
+    id_partido INT REFERENCES Mundial.Partido(id_partido),
+    empate BIT NOT NULL,
+    id_pais_ganador INT REFERENCES Mundial.Pais(id_pais),
+    id_pais_perdedor INT REFERENCES Mundial.Pais(id_pais),
+)
 go
+
 
 CREATE TABLE Mundial.Tarjeta(
 	id_tarjeta INT PRIMARY KEY IDENTITY(1,1) NOT NULL,
@@ -435,6 +438,12 @@ CREATE TABLE Mundial.Espacio_publicitario (
     CONSTRAINT FK_Espacio_Sede FOREIGN KEY (id_sede) REFERENCES Mundial.Sede(id_sede) ON DELETE CASCADE
 );
 GO
+
+select * from Mundial.Espacio_publicitario
+go
+
+DROP TABLE Mundial.Espacio_publicitario
+go
 
 -- Integrante 3 (FK cruzada)
 
