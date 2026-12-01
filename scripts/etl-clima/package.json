@@ -1,0 +1,14 @@
+{
+  "name": "etl-clima-partidos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ETL standalone: consulta clima del momento de cada partido (Open-Meteo) y lo guarda en SQL Server",
+  "main": "etl-clima.js",
+  "scripts": {
+    "start": "node etl-clima.js",
+    "dev": "node --watch etl-clima.js"
+  },
+  "dependencies": {
+    "mssql": "^11.0.1"
+  }
+}
