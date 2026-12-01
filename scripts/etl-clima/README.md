@@ -57,28 +57,29 @@ Así no hay ambigüedad por zonas horarias ni cambios de horario estacional.
 ./db/run.sh -d MundialDeFutbol Grupo8-Comision2900/scripts/etl-clima/sql/create_table.sql
 ```
 
-2. Instalar dependencias:
+2. Instalar dependencias (una sola vez, desde la raíz del repo):
 
 ```bash
-cd Grupo8-Comision2900/scripts/etl-clima
 npm install
 ```
 
 3. Configurar variables de entorno (opcional, tiene defaults):
 
 ```bash
-cp .env.example .env
-# ajustar si hace falta y ejecutar con: node --env-file=.env etl-clima.js
+cp scripts/etl-clima/.env.example scripts/etl-clima/.env
+# ajustar si hace falta y ejecutar con --env-file
 ```
 
 ## Ejecutar
 
+Desde la raíz del repo:
+
 ```bash
-npm start
-# o
-node etl-clima.js
+npm run etl:clima
+# o directo
+node scripts/etl-clima/etl-clima.js
 # con variables desde .env (Node 20+)
-node --env-file=.env etl-clima.js
+node --env-file=scripts/etl-clima/.env scripts/etl-clima/etl-clima.js
 ```
 
 Se puede correr varias veces: el ETL hace upsert por `id_partido`.
